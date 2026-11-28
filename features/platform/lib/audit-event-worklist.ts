@@ -1,4 +1,4 @@
-export const AUDIT_EVENT_WORKLIST_PAGE_SIZE = 100
+export const AUDIT_EVENT_WORKLIST_PAGE_SIZE = 25
 export const AUDIT_EVENT_WORKLIST_WHERE = {} as const
 
 export const PLATFORM_AUDIT_ACTOR_SCOPE_QUERY = `query PlatformAuditActorScope {

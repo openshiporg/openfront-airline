@@ -95,7 +95,7 @@ type ScheduleWorklistView = {
 type FlightWorklistView = ScheduleWorklistView & { from: string }
 
 const fieldLabel = 'flex min-w-0 flex-col gap-1.5 text-xs font-medium text-muted-foreground'
-const linkFocus = 'rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const linkFocus = 'rounded-sm py-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 function flightTone(status: string): DeskTone {
   return status === 'closed_for_sale' ? 'idle' : statusTone(status)

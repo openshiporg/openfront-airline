@@ -245,7 +245,7 @@ export async function StationsPage({ searchParams }: { searchParams?: SearchPara
                         <div className="min-w-0">
                           <TitleLine as="h3" tone={state.tone} status={state.label} className="font-medium text-foreground">
                             {row.user ? (
-                              <Link href={hrefWith(filters, { user: row.user.id })} className="hover:underline hover:underline-offset-4">{row.user.name || row.user.email || 'Unnamed user'}</Link>
+                              <Link href={hrefWith(filters, { user: row.user.id })} className="py-2 hover:underline hover:underline-offset-4">{row.user.name || row.user.email || 'Unnamed user'}</Link>
                             ) : 'User unavailable'}
                             <span className="ml-2 text-xs font-normal text-muted-foreground">{state.label}</span>
                           </TitleLine>

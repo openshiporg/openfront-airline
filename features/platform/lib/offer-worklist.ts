@@ -1,4 +1,4 @@
-export const OFFER_WORKLIST_PAGE_SIZE = 50
+export const OFFER_WORKLIST_PAGE_SIZE = 10
 
 export const PLATFORM_OFFERS_QUERY = `query PlatformOffers(
   $origin: String!,
