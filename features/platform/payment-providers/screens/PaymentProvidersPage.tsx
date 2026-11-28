@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { isEvidenceOnlyManualProvider } from '@/features/keystone/lib/bounded-payment-policy'
-import { Code, DeskHeader, type DeskTone, Notice, Panel, Pill, TitleLine, Track, Well } from '@/features/platform/components/desk'
+import { Code, DeskHeader, type DeskTone, Notice, Panel, Pill, TitleLine, Track, Well, statusText } from '@/features/platform/components/desk'
 import { NewManualProvider, NewStripeProvider, PaymentProviderActions } from '@/features/platform/payment-providers/components/PaymentProviderControls'
 import { plural } from '@/features/platform/lib/plural'
 
@@ -112,7 +112,7 @@ export async function PaymentProvidersPage({ searchParams }: { searchParams?: Se
                       <div className="min-w-0 space-y-1">
                         <TitleLine as="h3" tone={providerTone(provider.status)} status={provider.status ?? 'inactive'} className="text-sm font-medium text-foreground">
                           {provider.name || 'Unnamed provider'}
-                          <span className="ml-2 text-xs font-normal capitalize text-muted-foreground">{provider.status ?? 'inactive'}</span>
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">{statusText(provider.status ?? 'inactive')}</span>
                         </TitleLine>
                         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-4 text-xs text-muted-foreground">
                           <Code className="text-foreground">{provider.code}</Code>

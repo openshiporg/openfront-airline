@@ -139,12 +139,12 @@ export const Pill = React.forwardRef<HTMLButtonElement, PillProps>(function Pill
         tab
           ? cn(
               '-mb-px border-b-2 px-3 text-sm',
-              size === 'sm' ? 'h-8' : 'h-9',
+              size === 'sm' ? 'h-10 sm:h-8' : 'h-11 sm:h-9',
               active ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )
           : cn(
               'rounded-[4px] border',
-              size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-sm',
+              size === 'sm' ? 'h-10 px-3 text-sm sm:h-7 sm:px-2.5 sm:text-xs' : 'h-11 px-3.5 text-sm sm:h-8 sm:px-3',
               toggle
                 ? active
                   ? 'border-foreground bg-foreground text-background'
@@ -189,7 +189,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               '-mb-px inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-              size === 'sm' ? 'h-8 text-xs' : 'h-9 text-sm',
+              size === 'sm' ? 'h-10 text-sm sm:h-8 sm:text-xs' : 'h-11 text-sm sm:h-9',
               selected ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
@@ -379,11 +379,17 @@ export function statusTone(status?: string | null): DeskTone {
   return 'info'
 }
 
+/** A stored state as people read it: "open_for_sale" becomes "Open for sale". */
+export function statusText(status?: string | null) {
+  const text = (status ?? '').replaceAll('_', ' ').trim()
+  return text ? text[0].toUpperCase() + text.slice(1) : 'Unknown'
+}
+
 /** Lifecycle value as a label, with its dot. */
 export function StatusLabel({ status, className }: { status?: string | null; className?: string }) {
-  const text = status ? status.replaceAll('_', ' ') : 'unknown'
+  const text = statusText(status)
   return (
-    <span className={cn('inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs font-medium capitalize text-foreground/80', className)}>
+    <span className={cn('inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs font-medium text-foreground/80', className)}>
       <StatusDot tone={statusTone(status)} className="-translate-y-[0.05em] size-1.5" />
       {text}
     </span>
@@ -430,12 +436,13 @@ export function Field({ label, children, className }: { label: React.ReactNode; 
   )
 }
 
-export const deskInput = 'h-8 w-full min-w-0 rounded-[4px] border bg-background px-2.5 text-sm text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40'
+// Phones: 44px tall and 16px type, so iOS does not zoom the page when a field takes focus.
+export const deskInput = 'h-11 w-full min-w-0 rounded-[4px] border bg-background px-2.5 text-base text-foreground sm:h-8 sm:text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/40'
 
 /** Row link inside a Panel: title line on the left, figures on the right. */
 export function RowLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', className)}>
+    <Link href={href} className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-3 transition-colors hover:bg-muted/50 sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', className)}>
       {children}
     </Link>
   )

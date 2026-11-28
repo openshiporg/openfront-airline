@@ -228,7 +228,7 @@ export function StationAssignmentActions({ assignment }: { assignment: StationAs
   return (
     <div className="min-w-0 space-y-3">
       {!editing && (
-        <div role="group" aria-label="Assignment actions" className="flex flex-wrap items-center divide-x divide-border [&>*]:h-7 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:px-2.5 [&>*]:text-xs [&>*:first-child]:pl-0 [&>*:hover]:bg-transparent [&>*:hover]:underline [&>*]:underline-offset-4">
+        <div role="group" aria-label="Assignment actions" className="flex flex-wrap items-center divide-x divide-border [&>*]:h-11 sm:[&>*]:h-7 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:px-2.5 [&>*]:text-sm sm:[&>*]:text-xs [&>*:first-child]:pl-0 [&>*:hover]:bg-transparent [&>*:hover]:underline [&>*]:underline-offset-4">
           <Pill size="sm" disabled={pending} onClick={startEdit}>Edit</Pill>
           {status === 'active' && <Pill size="sm" disabled={pending} onClick={() => transition('suspended')}>Suspend</Pill>}
           {status === 'suspended' && <Pill size="sm" disabled={pending} onClick={() => transition('active')}>Reactivate</Pill>}

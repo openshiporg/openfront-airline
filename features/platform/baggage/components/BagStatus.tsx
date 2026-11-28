@@ -1,4 +1,4 @@
-import { StatusDot, statusTone, type DeskTone } from '@/features/platform/components/desk'
+import { StatusDot, statusText, statusTone, type DeskTone } from '@/features/platform/components/desk'
 
 const TONES: Record<string, DeskTone> = {
   accepted: 'info',
@@ -18,9 +18,9 @@ export function bagTone(status: string | null | undefined): DeskTone {
 
 export function BagStatusLabel({ status }: { status: string | null | undefined }) {
   return (
-    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs font-medium capitalize text-muted-foreground">
+    <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs font-medium text-muted-foreground">
       <StatusDot tone={bagTone(status)} className="-translate-y-[0.05em] size-1.5 shadow-none" />
-      {status ? status.replaceAll('_', ' ') : 'unknown'}
+      {statusText(status)}
     </span>
   )
 }

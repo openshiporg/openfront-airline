@@ -20,6 +20,7 @@ import {
   Track,
   Well,
   deskInput,
+  statusText,
   statusTone,
   type DeskTone,
 } from '@/features/platform/components/desk'
@@ -643,9 +644,9 @@ export function NetworkDesk({ schedules, flights, defaultCurrencyCode, defaultTi
               <span className="whitespace-nowrap tabular-nums text-foreground/80">{departureDateTime.format(new Date(flight.scheduledDepartureAt))}{mode === 'inventory' && <span className="ml-2"><StatusLabel status={flight.status} /></span>}</span>
               {mode !== 'inventory' && <StatusLabel status={flight.status} />}
               {mode !== 'inventory' && <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">{buckets.length ? buckets.map(bucket => <span key={bucket.id}><span className="font-semibold text-foreground">{bucket.bookingClassCode}</span> {bucket.sold + bucket.held}/{bucket.capacity}</span>) : '—'}</span>}
-              {mode !== 'schedules' ? <div role="group" aria-label={`Actions for ${flight.flightNumber}`} className="flex flex-wrap items-center divide-x divide-border md:justify-end [&>*]:h-7 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:px-2.5 [&>*]:text-xs [&>*:hover]:bg-transparent [&>*:hover]:underline [&>*]:underline-offset-4 [&>*:last-child]:pr-0">
+              {mode !== 'schedules' ? <div role="group" aria-label={`Actions for ${flight.flightNumber}`} className="flex flex-wrap items-center divide-x divide-border md:justify-end [&>*]:h-11 sm:[&>*]:h-7 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:px-2.5 [&>*]:text-sm sm:[&>*]:text-xs [&>*:hover]:bg-transparent [&>*:hover]:underline [&>*]:underline-offset-4 [&>*:last-child]:pr-0">
                 {mode === 'inventory' && <Pill disabled={!canSelectInventoryFlight} onClick={() => selectInventoryFlight(flight.id)}>
-                  {isSelectedInventoryFlight ? 'Reload buckets' : 'View buckets'}
+                  {isSelectedInventoryFlight ? 'Reload seats' : 'View seats'}
                 </Pill>}
                 {flight.status !== 'open_for_sale' && <Pill disabled={working === flight.id} onClick={() => run(flight.id, () => mutate(`mutation($flight:ID!,$status:AirlineSalesStatus!,,$key:String!){setDatedFlightSalesStatus(flightInstanceId:$flight,status:$status,idempotencyKey:$key){status}}`, { flight: flight.id, status: 'open_for_sale', key: `open-${flight.id}-${crypto.randomUUID()}` }), 'Flight sales opened.')}>Open sales</Pill>}
                 {flight.status !== 'closed_for_sale' && <Pill disabled={working === flight.id} className="text-red-700 dark:text-red-400" onClick={() => window.confirm(`Close sales for ${flight.flightNumber}? Customers can no longer book it until sales reopen.`) && run(flight.id, () => mutate(`mutation($flight:ID!,$status:AirlineSalesStatus!,,$key:String!){setDatedFlightSalesStatus(flightInstanceId:$flight,status:$status,idempotencyKey:$key){status}}`, { flight: flight.id, status: 'closed_for_sale', key: `close-${flight.id}-${crypto.randomUUID()}` }), 'Flight sales closed without changing retained counts.')}>Close sales</Pill>}
@@ -653,7 +654,7 @@ export function NetworkDesk({ schedules, flights, defaultCurrencyCode, defaultTi
             </div>
             {inventoryFlightBinding?.state === 'stale' && <p role="status" className="mt-1 text-xs text-muted-foreground">Outside carrier inventory scope.</p>}
             {inventoryActorCarrierId && inventoryFlightBinding?.state === 'unavailable' && <p role="alert" className="mt-1 text-xs text-muted-foreground">Carrier scope unavailable.</p>}
-            {mode !== 'inventory' && buckets.length > 0 && <details className="group mt-1"><summary className="cursor-pointer list-none text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline [&::-webkit-details-marker]:hidden">Authorize seats by class</summary><div className="mt-2 divide-y border-t pl-4">
+            {mode !== 'inventory' && buckets.length > 0 && <details className="group mt-1"><summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium text-muted-foreground underline-offset-4 sm:min-h-0 sm:text-xs hover:text-foreground hover:underline [&::-webkit-details-marker]:hidden">Authorize seats by class</summary><div className="mt-2 divide-y border-t pl-4">
               {buckets.map(bucket => {
                 const minimum = bucket.sold + bucket.held + bucket.blocked
                 const value = authorizations[bucket.id] ?? String(bucket.authorized)
@@ -661,12 +662,12 @@ export function NetworkDesk({ schedules, flights, defaultCurrencyCode, defaultTi
                   <div className="min-w-0 space-y-1">
                     <TitleLine as="p" tone={statusTone(bucket.status)} status={bucket.status} className="text-sm">
                       <Link href={`${detailBase}/${flight.id}`} className={cn('tabular-nums font-medium  text-foreground', linkFocus)}>Class {bucket.bookingClassCode}</Link>
-                      <span className="ml-2 text-xs capitalize text-muted-foreground">{bucket.status.replaceAll('_', ' ')}</span>
+                      <span className="ml-2 text-xs text-muted-foreground">{statusText(bucket.status)}</span>
                     </TitleLine>
                     <div className="pl-4"><BucketFigures sold={bucket.sold} held={bucket.held} blocked={bucket.blocked} capacity={bucket.capacity} /></div>
                   </div>
                   {mode !== 'schedules' && <div className="flex items-center gap-2">
-                    <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">Authorized<input type="number" min={minimum} max={bucket.capacity} value={value} disabled={flight.inventoryBucketsOverflow} onChange={event => setAuthorizations(values => ({ ...values, [bucket.id]: event.target.value }))} className={cn(deskInput, 'h-8 w-20 tabular-nums ')} /></label>
+                    <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">Authorized<input type="number" min={minimum} max={bucket.capacity} value={value} disabled={flight.inventoryBucketsOverflow} onChange={event => setAuthorizations(values => ({ ...values, [bucket.id]: event.target.value }))} className={cn(deskInput, 'w-20 tabular-nums ')} /></label>
                     <Track><Pill disabled={flight.inventoryBucketsOverflow || working === bucket.id || Number(value) === bucket.authorized} onClick={() => run(bucket.id, () => mutate(`mutation($bucket:ID!,$authorized:Int!,$key:String!){setInventoryAuthorization(inventoryBucketId:$bucket,authorized:$authorized,idempotencyKey:$key){status}}`, { bucket: bucket.id, authorized: Number(value), key: `authorize-${bucket.id}-${crypto.randomUUID()}` }), 'Inventory authorization updated.')}>Save</Pill></Track>
                   </div>}
                 </div>
@@ -714,12 +715,12 @@ export function NetworkDesk({ schedules, flights, defaultCurrencyCode, defaultTi
                                 <div className="min-w-0 space-y-1">
                                   <TitleLine as="p" tone={statusTone(bucket.status)} status={bucket.status} className="text-sm">
                                     <Link href={`${detailBase}/${bucket.id}`} className={cn('tabular-nums font-medium  text-foreground', linkFocus)}>Class {bucket.bookingClassCode}</Link>
-                                    <span className="ml-2 text-xs capitalize text-muted-foreground">{bucket.status.replaceAll('_', ' ')}</span>
+                                    <span className="ml-2 text-xs text-muted-foreground">{statusText(bucket.status)}</span>
                                   </TitleLine>
                                   <div className="pl-4"><BucketFigures sold={bucket.sold} held={bucket.held} blocked={bucket.blocked} capacity={bucket.capacity} /></div>
                                 </div>
                                 {inventoryBucketPage.canManageInventory && <div className="flex items-center gap-2">
-                                  <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">Authorized<input type="number" min={minimum} max={bucket.capacity} value={value} disabled={!canEdit} onChange={event => setAuthorizations(values => ({ ...values, [bucket.id]: event.target.value }))} className={cn(deskInput, 'h-8 w-20 tabular-nums ')} /></label>
+                                  <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">Authorized<input type="number" min={minimum} max={bucket.capacity} value={value} disabled={!canEdit} onChange={event => setAuthorizations(values => ({ ...values, [bucket.id]: event.target.value }))} className={cn(deskInput, 'w-20 tabular-nums ')} /></label>
                                   <Track><Pill variant="primary" disabled={!canEdit || working === bucket.id || Number(value) === bucket.authorized} onClick={() => saveSelectedBucketAuthorization(bucket.id, Number(value))}>Save</Pill></Track>
                                 </div>}
                               </div>

@@ -115,8 +115,8 @@ export async function TicketListPage({ searchParams }: { searchParams?: SearchPa
               {items.map(ticket => {
                 const locator = ticket.booking?.recordLocator
                 return (
-                  <li key={ticket.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
-                    <div className="min-w-0 flex-1">
+                  <li key={ticket.id} className="flex min-w-0 flex-col gap-x-4 gap-y-1 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <div className="min-w-0 sm:flex-1">
                       <TitleLine as="h3" tone={ticketTone(ticket.status)} status={ticket.status ?? undefined} className="text-sm font-semibold">
                         <Link href={detailWithReturn(`${BASE}/${ticket.id}`, returnParams)} className="tabular-nums  tracking-wide underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{ticket.ticketNumber ?? '--'}</Link>
                       </TitleLine>
@@ -127,7 +127,7 @@ export async function TicketListPage({ searchParams }: { searchParams?: SearchPa
                     </div>
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 pl-4 sm:pl-0">
                       <Code>{ticket.issuedAt ? ticket.issuedAt.slice(0, 10) : 'Not issued'}</Code>
-                      <span className="tabular-nums text-xs  text-muted-foreground">Cpn <span className="text-foreground">{ticket.couponsCount ?? '--'}</span></span>
+                      {ticket.couponsCount != null && <span className="tabular-nums text-xs  text-muted-foreground">{ticket.couponsCount === 1 ? '1 flight' : `${ticket.couponsCount} flights`}</span>}
                       <span className="tabular-nums text-sm  text-foreground">{formatMinorUnits(ticket.totalAmount, ticket.currencyCode)}</span>
                       <TicketStatusLabel status={ticket.status} />
                     </div>

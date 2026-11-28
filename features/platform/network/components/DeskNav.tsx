@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 
-import { Field, FilterBar, Pill, StatusDot, Track, deskInput, statusTone } from '@/features/platform/components/desk'
+import { Field, FilterBar, Pill, StatusDot, Track, deskInput, statusText, statusTone } from '@/features/platform/components/desk'
 
 export type DeskQuery = Record<string, string | number | null | undefined>
 
@@ -51,9 +51,9 @@ export function StatusTabLinks({
       </Pill>
       {statuses.map(status => (
         <Pill key={status} asChild size="sm" active={current === status} aria-current={current === status ? 'page' : undefined}>
-          <Link href={deskHref(base, { ...query, status, page: null })} className="capitalize">
+          <Link href={deskHref(base, { ...query, status, page: null })}>
             <StatusDot tone={statusTone(status)} className="size-1.5 shadow-none" />
-            {status}
+            {statusText(status)}
             <span className="tabular-nums text-xs  text-muted-foreground">{counts[status] ?? 0}</span>
           </Link>
         </Pill>
