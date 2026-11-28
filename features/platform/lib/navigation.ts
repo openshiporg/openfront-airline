@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BookOpenCheck, CalendarClock, CreditCard, Database, Gauge, Landmark, Luggage, MapPinned, PackageSearch, Palette, PlaneTakeoff, RefreshCw, Settings2, Tags, Ticket, Undo2, UserRoundCog, Users, Warehouse } from 'lucide-react'
+import { BadgeDollarSign, BookOpenCheck, CalendarClock, CreditCard, Gauge, History, Landmark, Luggage, MapPinned, PackageSearch, Palette, PlaneTakeoff, RefreshCw, Settings2, Tags, Ticket, Undo2, UserRoundCog, Users, Warehouse } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface PlatformNavItem {
@@ -36,7 +36,7 @@ export const platformNavItems: PlatformNavItem[] = [
   { title: 'Flight operations', href: '/platform/flight-ops', icon: Gauge, section: 'operations' },
   { title: 'Baggage', href: '/platform/baggage', icon: Luggage, section: 'operations' },
   { title: 'Disruptions', href: '/platform/disruptions', icon: RefreshCw, section: 'operations' },
-  { title: 'Manifests', href: '/platform/manifests', icon: Database, section: 'operations' },
+  { title: 'Activity log', href: '/platform/manifests', icon: History, section: 'operations' },
   { title: 'Network', href: '/platform/network', icon: MapPinned, section: 'operations' },
   { title: 'Schedules', href: '/platform/schedules', icon: CalendarClock, section: 'operations' },
   { title: 'Fares', href: '/platform/fares', icon: Tags, section: 'operations' },

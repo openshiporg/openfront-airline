@@ -102,7 +102,7 @@ import {
   type AuditEventWorklistActor,
 } from '@/features/platform/lib/audit-event-worklist'
 import { formatMinorUnits } from '@/features/keystone/lib/money'
-import { Code, DeskSection, DeskTone, Field, FilterBar, Notice, Panel, Pill, Readout, ReadoutStrip, RowLink, StatusLabel, TitleLine, Track, Well, deskInput, statusTone, DeskHeader } from '@/features/platform/components/desk'
+import { Code, DeskSection, DeskTone, Field, FilterBar, Notice, Panel, Pill, Readout, ReadoutStrip, RowLink, StatusLabel, TitleLine, Track, Well, deskInput, statusText, statusTone, DeskHeader } from '@/features/platform/components/desk'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
 import { ApprovalLimitForm } from '@/features/platform/components/ApprovalLimitForm'
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
@@ -118,7 +118,7 @@ function SearchFilters({ action, filters, label, statuses = [], hidden = {} }: {
   return <FilterBar action={action}>
     {Object.entries(hidden).map(([name,value]) => <input type="hidden" key={name} name={name} value={value} />)}
     <Field label={label} className="sm:flex-1"><span className="relative"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input type="search" name="q" defaultValue={filters.q} maxLength={120} className={`${deskInput} pl-9`} /></span></Field>
-    {statuses.length > 0 && <Field label="Status" className="sm:w-44"><OptionSelect name="status" defaultValue={filters.status} className={`${deskInput} capitalize`}><option value="">All</option>{statuses.map(status => <option key={status} value={status}>{status.replaceAll('_',' ')}</option>)}</OptionSelect></Field>}
+    {statuses.length > 0 && <Field label="Status" className="sm:w-44"><OptionSelect name="status" defaultValue={filters.status} className={deskInput}><option value="">All</option>{statuses.map(status => <option key={status} value={status}>{statusText(status)}</option>)}</OptionSelect></Field>}
     <Track><Pill type="submit">Search</Pill><Pill asChild><Link href={action}>Clear</Link></Pill></Track>
   </FilterBar>
 }
@@ -375,15 +375,15 @@ export async function PlatformOffersPage({ searchParams }: { searchParams: Searc
   const offerPage = response.success ? offerWorklistPage(response.data.offers, response.data.offersCount, offerCursor) : null
   const nextOffersHref = offerPage?.nextCursor ? offerWorklistHref('/dashboard/platform/offers', shoppingState, offerPage.nextCursor) : null
   const latestOffersHref = offerCursor ? offerWorklistHref('/dashboard/platform/offers', shoppingState) : null
-  return <Shell title="Offers" eyebrow="Retailing" meta={offerPage ? <span className="tabular-nums ">{plural(offerPage.totalCount, 'offer')}</span> : undefined}>
-    <FilterBar action="/dashboard/platform/offers" method="get"><Field label="From" className="sm:w-28"><input name="origin" defaultValue={origin} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="JFK" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="To" className="sm:w-28"><input name="destination" defaultValue={destination} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="BOS" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="Date" className="sm:w-44"><PlatformDateInput name="date" defaultValue={date} required /></Field><Track><Pill type="submit" variant="primary">Search inventory</Pill></Track></FilterBar>
-    {!response.success ? <><Failure error={response.error} />{latestOffersHref && <PageLink href={latestOffersHref}>Latest offers</PageLink>}</> : <>
+  return <Shell title="Sell a flight" eyebrow="Retailing" meta={offerPage ? <span className="tabular-nums ">{plural(offerPage.totalCount, 'held fare')}</span> : undefined}>
+    <FilterBar action="/dashboard/platform/offers" method="get"><Field label="From" className="sm:w-28"><input name="origin" defaultValue={origin} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="JFK" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="To" className="sm:w-28"><input name="destination" defaultValue={destination} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="BOS" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="Date" className="sm:w-44"><PlatformDateInput name="date" defaultValue={date} required /></Field><Track><Pill type="submit" variant="primary">Find flights</Pill></Track></FilterBar>
+    {!response.success ? <><Failure error={response.error} />{latestOffersHref && <PageLink href={latestOffersHref}>Latest held fares</PageLink>}</> : <>
       {search ? <ShoppingResults flights={response.data.airlineFlightOptions} passengers={response.data.passengers} defaultTimezone={response.data.authenticatedItem?.carrier?.defaultTimezone ?? 'UTC'} /> : <Empty>Enter a route and date.</Empty>}
-      <DeskSection title="Recent offers" count={offerPage?.totalCount ?? 0} actions={offerPage?.hasNextPage && nextOffersHref ? <PageLink href={nextOffersHref}>Next 50</PageLink> : undefined}>
-        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{offer.source} · {offer.passengersCount} pax · expires <DateText value={offer.expiresAt} /></p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
-          : offerPage?.state === 'stale' ? <StateNotice href={latestOffersHref} label="Latest offers">This page is out of date.</StateNotice>
-            : offerPage?.state === 'inconsistent' ? <StateNotice href={offerWorklistHref('/dashboard/platform/offers', shoppingState)} label="Reload">No rows returned for {plural(offerPage.totalCount, 'offer')}.</StateNotice>
-              : <Empty>No offers yet.</Empty>}
+      <DeskSection title="Held fares" count={offerPage?.totalCount ?? 0} actions={offerPage?.hasNextPage && nextOffersHref ? <PageLink href={nextOffersHref}>Next 50</PageLink> : undefined}>
+        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{statusText(offer.source)} · {plural(offer.passengersCount ?? 0, 'traveler')} · {new Date(offer.expiresAt).getTime() < Date.now() ? 'expired' : 'expires'} <DateText value={offer.expiresAt} /></p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
+          : offerPage?.state === 'stale' ? <StateNotice href={latestOffersHref} label="Latest held fares">This page is out of date.</StateNotice>
+            : offerPage?.state === 'inconsistent' ? <StateNotice href={offerWorklistHref('/dashboard/platform/offers', shoppingState)} label="Reload">No rows returned for {plural(offerPage.totalCount, 'held fare')}.</StateNotice>
+              : <Empty>No held fares yet.</Empty>}
       </DeskSection>
     </>}
   </Shell>
@@ -505,7 +505,7 @@ export async function PlatformManifestsPage({ searchParams }: { searchParams?: S
     ? withWorklistSearch(auditEventWorklistHref('/dashboard/platform/manifests', auditPage.nextCursor), filters)
     : null
 
-  return <Shell title="Manifest entry & audit" eyebrow="Audit" actions={<Track><Pill asChild variant="primary"><Link href="/dashboard/platform/departures">Departure manifest<ChevronRight aria-hidden="true" /></Link></Pill></Track>}>
+  return <Shell title="Activity log" eyebrow="Audit" actions={<Track><Pill asChild variant="primary"><Link href="/dashboard/platform/departures">Departure manifest<ChevronRight aria-hidden="true" /></Link></Pill></Track>}>
     <SearchFilters action="/dashboard/platform/manifests" filters={filters} label="Action or reference" statuses={[]} />
     {!actorResponse.success ? <Failure error={actorResponse.error} /> : <DeskSection title="Activity log" count={auditPage?.state === 'ready' ? auditPage.totalCount ?? undefined : undefined} actions={auditPage?.state === 'ready' && auditPage.hasNextPage && nextAuditPageHref ? <PageLink href={nextAuditPageHref}>Next 100</PageLink> : undefined}>
       {scope === 'denied' ? <StateNotice role="alert">Your role can’t read the audit log.</StateNotice>
@@ -515,7 +515,7 @@ export async function PlatformManifestsPage({ searchParams }: { searchParams?: S
               : auditPage?.state === 'empty' ? <Empty>No audit events.</Empty>
                 : auditPage?.state === 'stale' ? <StateNotice href={firstAuditPageHref} label="First page">This page is out of date.</StateNotice>
                   : auditPage?.state === 'inconsistent' ? <StateNotice href={withWorklistSearch(auditEventWorklistHref('/dashboard/platform/manifests'), filters)} label="Reload">Audit rows and their count disagree.</StateNotice>
-                    : auditPage?.state === 'ready' ? <div className="space-y-3">{firstAuditPageHref && <PageLink href={firstAuditPageHref}>First page</PageLink>}<Panel className="divide-y">{auditPage.items.map(event => <RowLink key={event.id} href={detailWithReturn(`/dashboard/platform/manifests/${event.id}`, params)}><div className="min-w-0"><h3 className="tabular-nums text-sm font-medium">{event.action}</h3><p className="mt-0.5 text-xs text-muted-foreground">{event.aggregateType} · <Code>{event.aggregateId}</Code> · {event.actor?.name ?? event.approvedAgent?.legalName ?? 'System'}</p></div><div className="text-right text-xs"><p className="font-medium">{event.source}</p><p className="tabular-nums  text-muted-foreground"><DateText value={event.occurredAt} /></p></div></RowLink>)}</Panel></div>
+                    : auditPage?.state === 'ready' ? <div className="space-y-3">{firstAuditPageHref && <PageLink href={firstAuditPageHref}>First page</PageLink>}<Panel className="divide-y">{auditPage.items.map(event => <RowLink key={event.id} href={detailWithReturn(`/dashboard/platform/manifests/${event.id}`, params)}><div className="min-w-0"><h3 className="text-sm font-medium">{statusText(String(event.action ?? '').replace(/[._-]+/g, ' '))}</h3><p className="mt-0.5 text-xs text-muted-foreground">{event.aggregateType} · <Code>{event.aggregateId}</Code> · {event.actor?.name ?? event.approvedAgent?.legalName ?? 'System'}</p></div><div className="text-right text-xs"><p className="font-medium">{statusText(event.source)}</p><p className="tabular-nums  text-muted-foreground"><DateText value={event.occurredAt} /></p></div></RowLink>)}</Panel></div>
                       : <Failure error="Audit worklist state is unavailable" />}
     </DeskSection>}
   </Shell>

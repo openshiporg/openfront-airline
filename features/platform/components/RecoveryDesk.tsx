@@ -19,7 +19,7 @@ import {
 } from '@/features/platform/lib/recovery-queue'
 import { formatMinorUnits } from '@/features/keystone/lib/money'
 import { cn } from '@/lib/utils'
-import { Code, DeskSection, Field, Notice, Panel, Pill, Readout, ReadoutStrip, RowLink, TitleLine, Track, Well, deskInput, statusTone } from '@/features/platform/components/desk'
+import { Code, DeskSection, Field, Notice, Panel, Pill, Readout, ReadoutStrip, RowLink, TitleLine, Track, Well, deskInput, statusText, statusTone } from '@/features/platform/components/desk'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
 import { plural } from '@/features/platform/lib/plural'
 
@@ -202,9 +202,9 @@ export function RecoveryDesk({
   return <div className="space-y-8">
     <ReadoutStrip>
       <Readout label="Open disruptions" tone={disruptionCount ? 'warn' : 'ok'} value={<span className="tabular-nums">{disruptionCount}</span>} />
-      <Readout label="Candidate services" value={<span className="tabular-nums">{flightCount}</span>} />
-      <Readout label="Affected segments" value={<span className="tabular-nums">{affectedLoaded ? affectedCount : '—'}</span>} sub={selectedDisruption?.disruptionKey} />
-      <Readout label="Replacements" value={<span className="tabular-nums">{selectedDisruption ? replacementFlights.length : '—'}</span>} />
+      <Readout label="Upcoming flights" value={<span className="tabular-nums">{flightCount}</span>} />
+      <Readout label="Affected passengers" value={<span className="tabular-nums">{affectedLoaded ? affectedCount : '—'}</span>} sub={selectedDisruption?.disruptionKey} />
+      <Readout label="Replacement flights" value={<span className="tabular-nums">{selectedDisruption ? replacementFlights.length : '—'}</span>} />
     </ReadoutStrip>
 
     {message && <Notice tone={messageFailed ? 'bad' : 'ok'} role={messageFailed ? 'alert' : 'status'}>{message}</Notice>}
@@ -216,7 +216,7 @@ export function RecoveryDesk({
           <p className="break-words text-sm text-muted-foreground">{item.publicSummary ?? 'No passenger summary'}</p>
         </div>
         <div className="flex shrink-0 items-baseline gap-3">
-          <span className="text-xs font-medium capitalize text-muted-foreground">{item.status}</span>
+          <span className="text-xs font-medium text-muted-foreground">{statusText(item.status)}</span>
           <span className="tabular-nums text-sm font-medium  text-foreground">{item.flightInstance?.flightNumber ?? '—'}</span>
           <ChevronRight className="size-4 self-center text-muted-foreground" aria-hidden="true" />
         </div>
@@ -224,34 +224,34 @@ export function RecoveryDesk({
     </DeskSection>
 
     <div className="grid min-w-0 gap-8 xl:grid-cols-2">
-      <DeskSection title="Publish impact" count={flightCount}>
+      <DeskSection title="Report a disruption" count={flightCount}>
         <Panel className="space-y-4 p-4 [overflow-wrap:anywhere]">
-          <Field label="Service"><OptionSelect disabled={working} value={selectedPublishFlightId} onChange={event => setFlightId(event.target.value)} className={cn(deskInput, 'tabular-nums ')}><option value="">Select a flight</option>{flights.map(flight => <option key={flight.id} value={flight.id}>{flight.flightNumber} · {flight.origin.iataCode}–{flight.destination.iataCode} · {serviceDate(flight.serviceDate)} · {flight.status.replaceAll('_', ' ')}</option>)}</OptionSelect></Field>
-          <Field label="Impact type"><OptionSelect disabled={working} value={type} onChange={event => setType(event.target.value)} className={deskInput}><option value="delay">Delay</option><option value="cancellation">Cancellation</option><option value="schedule_change">Schedule change</option><option value="equipment_change">Equipment change</option><option value="misconnection">Misconnection</option><option value="diversion">Diversion</option><option value="other">Other</option></OptionSelect></Field>
-          <Field label="Passenger summary"><textarea disabled={working} value={summary} onChange={event => setSummary(event.target.value)} placeholder="Passenger-facing summary" className={cn(deskInput, 'h-auto min-h-24 py-2')} /></Field>
-          {!flights.length && <Well className="py-4">No upcoming services</Well>}
+          <Field label="Flight"><OptionSelect disabled={working} value={selectedPublishFlightId} onChange={event => setFlightId(event.target.value)} className={cn(deskInput, 'tabular-nums ')}><option value="">Select a flight</option>{flights.map(flight => <option key={flight.id} value={flight.id}>{flight.flightNumber} · {flight.origin.iataCode}–{flight.destination.iataCode} · {serviceDate(flight.serviceDate)} · {flight.status.replaceAll('_', ' ')}</option>)}</OptionSelect></Field>
+          <Field label="What happened"><OptionSelect disabled={working} value={type} onChange={event => setType(event.target.value)} className={deskInput}><option value="delay">Delay</option><option value="cancellation">Cancellation</option><option value="schedule_change">Schedule change</option><option value="equipment_change">Equipment change</option><option value="misconnection">Misconnection</option><option value="diversion">Diversion</option><option value="other">Other</option></OptionSelect></Field>
+          <Field label="Message to passengers"><textarea disabled={working} value={summary} onChange={event => setSummary(event.target.value)} placeholder="What passengers see on Flight status" className={cn(deskInput, 'h-auto min-h-24 py-2')} /></Field>
+          {!flights.length && <Well className="py-4">No upcoming flights</Well>}
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-4">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="tabular-nums text-xs  text-muted-foreground">{flights.length} of {plural(flightCount, 'service')}</span>
+              <span className="tabular-nums text-xs  text-muted-foreground">{flights.length} of {plural(flightCount, 'flight')}</span>
               {flightHasNextPage && serviceNextHref ? <Track><Pill asChild size="sm"><Link href={serviceNextHref}>Next {RECOVERY_FLIGHT_PAGE_SIZE}<ChevronRight /></Link></Pill></Track> : flightHasNextPage ? <span className="text-xs text-muted-foreground">More exist; reload</span> : null}
             </div>
-            <Track><Pill variant="primary" disabled={working || !selectedPublishFlightId || !summary.trim()} onClick={publish}>Publish impact</Pill></Track>
+            <Track><Pill variant="primary" disabled={working || !selectedPublishFlightId || !summary.trim()} onClick={publish}>Publish disruption</Pill></Track>
           </div>
         </Panel>
       </DeskSection>
 
-      <DeskSection title="Reaccommodate">
+      <DeskSection title="Move passengers">
         <Panel className="space-y-4 p-4 [overflow-wrap:anywhere]">
           <Field label="Open disruption"><OptionSelect value={disruptionId} onChange={event => { setDisruptionId(event.target.value); setBookingId(''); setReplacementFlightId(''); setBucketId('') }} disabled={working || !openDisruptions.length} className={deskInput}>{openDisruptions.map(item => <option key={item.id} value={item.id}>{item.disruptionKey} · {item.flightInstance?.flightNumber} · {item.publicSummary}</option>)}</OptionSelect></Field>
-          <Field label={<span className="flex items-baseline justify-between gap-2">Affected booking{affectedLoaded && <span className="tabular-nums font-normal ">{affectedSegments.length} of {plural(affectedCount, 'segment')}</span>}</span>}><OptionSelect value={selectedBookingId} onChange={event => setBookingId(event.target.value)} disabled={working || loadingAffected || !bookingChoices.length} className={cn(deskInput, 'tabular-nums ')}><option value="">Select an affected booking</option>{bookingChoices.map(booking => <option key={booking.id} value={booking.id}>{booking.recordLocator} · {booking.status} · {booking.paymentStatus}/{booking.ticketingStatus}</option>)}</OptionSelect></Field>
-          {loadingAffected && <p role="status" className="text-xs text-muted-foreground">Loading affected segments…</p>}
+          <Field label={<span className="flex items-baseline justify-between gap-2">Affected booking{affectedLoaded && <span className="tabular-nums font-normal ">{affectedSegments.length} of {plural(affectedCount, 'passenger')}</span>}</span>}><OptionSelect value={selectedBookingId} onChange={event => setBookingId(event.target.value)} disabled={working || loadingAffected || !bookingChoices.length} className={cn(deskInput, 'tabular-nums ')}><option value="">Select an affected booking</option>{bookingChoices.map(booking => <option key={booking.id} value={booking.id}>{booking.recordLocator} · {statusText(booking.status)} · {statusText(booking.paymentStatus).toLowerCase()}, {statusText(booking.ticketingStatus).toLowerCase()}</option>)}</OptionSelect></Field>
+          {loadingAffected && <p role="status" className="text-xs text-muted-foreground">Loading affected passengers…</p>}
           {affectedError && <Notice tone="bad" role="alert"><div className="flex min-w-0 flex-wrap items-center gap-2">{affectedError}<Track><Pill size="sm" disabled={working || loadingAffected} onClick={() => setRefreshRevision(value => value + 1)}><RotateCw />Reload</Pill></Track></div></Notice>}
-          {!loadingAffected && affectedLoaded && !bookingChoices.length && !affectedError && <p className="text-xs text-muted-foreground">No eligible bookings in loaded segments</p>}
-          {affectedHasNext && <Track><Pill size="sm" disabled={loadingAffected} onClick={loadNextAffectedPage}>Load next {RECOVERY_AFFECTED_SEGMENT_PAGE_SIZE} segments</Pill></Track>}
+          {!loadingAffected && affectedLoaded && !bookingChoices.length && !affectedError && <p className="text-xs text-muted-foreground">No bookings to move on this flight</p>}
+          {affectedHasNext && <Track><Pill size="sm" disabled={loadingAffected} onClick={loadNextAffectedPage}>Load next {RECOVERY_AFFECTED_SEGMENT_PAGE_SIZE} passengers</Pill></Track>}
           <Field label="Replacement flight"><OptionSelect value={selectedReplacementFlightId} onChange={event => { setReplacementFlightId(event.target.value); setBucketId('') }} disabled={working || !replacementFlights.length} className={cn(deskInput, 'tabular-nums ')}><option value="">Select a replacement flight</option>{replacementFlights.map(flight => <option key={flight.id} value={flight.id}>{flight.flightNumber} · {flight.origin.iataCode}–{flight.destination.iataCode} · {serviceDate(flight.serviceDate)} · {flight.status.replaceAll('_', ' ')}</option>)}</OptionSelect></Field>
-          <Field label="Replacement bucket"><OptionSelect value={selectedBucketId} onChange={event => setBucketId(event.target.value)} disabled={working || !openBuckets.length} className={deskInput}><option value="">Select a fare</option>{openBuckets.map(bucket => <option key={bucket.id} value={bucket.id}>{bucket.bookingClassCode ?? 'Class unavailable'} · {bucket.cabin?.name ?? 'Cabin unavailable'} · {bucket.fareBrand?.name ?? 'Fare unavailable'} · {formatMinorUnits(bucket.baseAmount == null || bucket.taxAmount == null ? null : bucket.baseAmount + bucket.taxAmount, bucket.currencyCode)} · {Math.max(0, bucket.authorized - bucket.sold - bucket.held - bucket.blocked)} available</option>)}</OptionSelect></Field>
-          {flightHasNextPage && <Notice tone="warn">More candidate services on later pages</Notice>}
-          {!replacementFlights.length && selectedDisruption && <p className="text-xs text-muted-foreground">No same-route replacement with open inventory</p>}
+          <Field label="Replacement fare"><OptionSelect value={selectedBucketId} onChange={event => setBucketId(event.target.value)} disabled={working || !openBuckets.length} className={deskInput}><option value="">Select a fare</option>{openBuckets.map(bucket => <option key={bucket.id} value={bucket.id}>{bucket.bookingClassCode ?? 'Class unavailable'} · {bucket.cabin?.name ?? 'Cabin unavailable'} · {bucket.fareBrand?.name ?? 'Fare unavailable'} · {formatMinorUnits(bucket.baseAmount == null || bucket.taxAmount == null ? null : bucket.baseAmount + bucket.taxAmount, bucket.currencyCode)} · {Math.max(0, bucket.authorized - bucket.sold - bucket.held - bucket.blocked)} available</option>)}</OptionSelect></Field>
+          {flightHasNextPage && <Notice tone="warn">More flights on later pages</Notice>}
+          {!replacementFlights.length && selectedDisruption && <p className="text-xs text-muted-foreground">No other flight on this route has seats</p>}
           <div className="flex justify-end border-t pt-4">
             <Track><Pill disabled={working || !!affectedError || !disruptionId || !selectedBookingId || !selectedReplacementFlightId || !selectedBucketId} onClick={reaccommodate}>Confirm replacement</Pill></Track>
           </div>

@@ -33,7 +33,7 @@ const workspaceGroups = [
     { href: '/dashboard/platform/payment-providers', title: 'Payment providers' },
   ] },
   { title: 'Administer', items: [
-    { href: '/dashboard/platform/manifests', title: 'Manifests' },
+    { href: '/dashboard/platform/manifests', title: 'Activity log' },
     { href: '/dashboard/platform/stations', title: 'Stations' },
     { href: '/dashboard/platform/store-settings', title: 'Storefront settings' },
     { href: '/dashboard/platform/settings', title: 'Settings' },
@@ -121,18 +121,18 @@ export default async function OperationsPage() {
             : <div className="overflow-x-auto rounded-[4px] border">
               <table className="w-full text-sm md:min-w-[40rem]">
                 <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
-                  <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
-                    <th scope="col">Departs</th><th scope="col">Flight</th><th scope="col">Route</th><th scope="col" className="hidden md:table-cell">Arrives</th><th scope="col" className="hidden md:table-cell">Gate</th><th scope="col" className="hidden text-right sm:table-cell">Load</th><th scope="col">Status</th>
+                  <tr className="[&>th]:px-2 [&>th]:py-2 [&>th]:font-medium sm:[&>th]:px-3">
+                    <th scope="col">Departs</th><th scope="col">Flight</th><th scope="col" className="hidden sm:table-cell">Route</th><th scope="col" className="hidden md:table-cell">Arrives</th><th scope="col" className="hidden md:table-cell">Gate</th><th scope="col" className="hidden text-right sm:table-cell">Load</th><th scope="col">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {flights.map(flight => {
                     const seats = load(flight)
                     const date = flight.serviceDate?.slice(0, 10)
-                    return <tr key={flight.id} className="tabular-nums [&>td]:px-3 [&>td]:py-2">
+                    return <tr key={flight.id} className="tabular-nums [&>td]:px-2 [&>td]:py-2 sm:[&>td]:px-3">
                       <td className="whitespace-nowrap font-semibold">{formatAirportClock(flight.estimatedDepartureAt ?? flight.scheduledDepartureAt, flight.origin?.timezone) ?? '—'}<span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">{date}</span></td>
-                      <td>{canOpenDepartures ? <Link href={`/dashboard/platform/departures?date=${encodeURIComponent(date ?? '')}&origin=${encodeURIComponent(flight.origin?.iataCode ?? '')}`} className="font-semibold underline-offset-4 hover:underline">{flight.flightNumber || '—'}</Link> : <span className="font-semibold">{flight.flightNumber || '—'}</span>}</td>
-                      <td><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></td>
+                      <td>{canOpenDepartures ? <Link href={`/dashboard/platform/departures?date=${encodeURIComponent(date ?? '')}&origin=${encodeURIComponent(flight.origin?.iataCode ?? '')}`} className="font-semibold underline-offset-4 hover:underline">{flight.flightNumber || '—'}</Link> : <span className="font-semibold">{flight.flightNumber || '—'}</span>}<div className="sm:hidden"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></div></td>
+                      <td className="hidden sm:table-cell"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></td>
                       <td className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{formatAirportClock(flight.scheduledArrivalAt, flight.destination?.timezone) ?? '—'}</td>
                       <td className="hidden md:table-cell">{flight.departureGate || <span className="text-muted-foreground">—</span>}</td>
                       <td className="hidden whitespace-nowrap text-right sm:table-cell">{seats ? <>{seats.taken}<span className="text-muted-foreground">/{seats.capacity}</span></> : <span className="text-muted-foreground">—</span>}</td>

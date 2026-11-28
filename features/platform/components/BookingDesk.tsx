@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { decimalToMinorUnits, formatMinorUnits } from '@/features/keystone/lib/money'
 import { cn } from '@/lib/utils'
-import { Code, DeskSection, Notice, Panel, Pill, Route, StatusDot, StatusLabel, TitleLine, Track, Well, deskInput, statusTone } from '@/features/platform/components/desk'
+import { Code, DeskSection, Notice, Panel, Pill, Route, StatusDot, StatusLabel, TitleLine, Track, Well, deskInput, statusText, statusTone } from '@/features/platform/components/desk'
 
 import type { Offer, Booking, RefundCleanupBooking, Evidence } from '@/features/airline/lib/operator-bookings'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
@@ -269,7 +269,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
         <div className="min-w-0 space-y-1">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <TitleLine as="h3" tone={statusTone(evidence.status)} status={evidence.status}>{evidence.booking?.recordLocator ? <Code className="text-lg font-semibold tracking-wide text-foreground">{evidence.booking.recordLocator}</Code> : <span className="text-sm font-medium text-muted-foreground">Booking restricted</span>}</TitleLine>
-            <span className="text-xs font-medium capitalize text-muted-foreground">{evidence.purpose}</span>
+            <span className="text-xs font-medium text-muted-foreground">{statusText(evidence.purpose)}</span>
             <Code>{evidence.externalReference}</Code>
           </div>
           <p className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground"><span className="tabular-nums text-sm font-medium  text-foreground">{formatMinorUnits(evidence.amount, evidence.currencyCode)}</span><span>{evidence.ledgerSource.replace(/^operator:/, '').replaceAll('_', ' ')}</span><span>Recorded by {evidence.submittedBy?.name ?? 'another agent'}</span></p>
@@ -351,12 +351,12 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
     </DeskSection>}
 
 
-    {!sectionErrors.cleanup && <DeskSection id="booking-refund-cleanup-heading" title="Refund / void follow-up" count={refundCleanupBookings.length} actions={refundCleanupTruncated ? <span className="tabular-nums text-xs  text-muted-foreground">First 100</span> : undefined}>
+    {!sectionErrors.cleanup && <DeskSection id="booking-refund-cleanup-heading" title="Refund follow-up" count={refundCleanupBookings.length} actions={refundCleanupTruncated ? <span className="tabular-nums text-xs  text-muted-foreground">First 100</span> : undefined}>
       {refundCleanupBookings.length ? <Panel className="divide-y">{refundCleanupBookings.map(booking => <article key={booking.id} className="space-y-2.5 px-4 py-3">
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <TitleLine as="h3" tone={statusTone(booking.status)} status={booking.status}><Code className="text-lg font-semibold tracking-wide text-foreground">{booking.recordLocator}</Code></TitleLine>
-            <span className="text-xs font-medium capitalize text-foreground">{booking.status.replaceAll('_', ' ')}</span>
+            <span className="text-xs font-medium text-foreground">{statusText(booking.status)}</span>
             <StateLabel label="Pay" status={booking.paymentStatus} />
             <StateLabel label="Ticket" status={booking.ticketingStatus} />
           </div>

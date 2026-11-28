@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Code, DeskSection, Field, Notice, Panel, Pill, Readout, ReadoutStrip, Route, StatusDot, TitleLine, Track, Well, deskInput, statusTone, type DeskTone } from '@/features/platform/components/desk'
+import { Code, DeskSection, Field, Notice, Panel, Pill, Readout, ReadoutStrip, Route, StatusDot, TitleLine, Track, Well, deskInput, statusText, statusTone, type DeskTone } from '@/features/platform/components/desk'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
 
@@ -101,7 +101,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
 
   // Manifests are station-scoped: an operator with no active station assignment sees none, whatever is flying.
   if (manifest.noStationScope) return <Well>No departures to show: manifests list the stations you are assigned to, and you have no active station assignment. Ask an administrator to assign your stations under Stations &amp; access.</Well>
-  if (!manifest.flights.length && !manifest.refundCleanup.items.length && manifest.refundCleanup.totalCount === 0) return <Well>No flights or refund/void segments for <span className="tabular-nums  text-foreground">{manifest.serviceDate}</span></Well>
+  if (!manifest.flights.length && !manifest.refundCleanup.items.length && manifest.refundCleanup.totalCount === 0) return <Well>No flights for <span className="tabular-nums  text-foreground">{manifest.serviceDate}</span></Well>
   const allTravelers = manifest.flights.flatMap(flight => flight.travelers)
   const checkedInCount = allTravelers.filter(traveler => traveler.checkIn?.status === 'checked_in' || traveler.checkIn?.boardingPass?.status === 'boarded').length
   const boardedCount = allTravelers.filter(traveler => traveler.checkIn?.boardingPass?.status === 'boarded').length
@@ -115,7 +115,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
     {manifest.flights.length > 0 && <ReadoutStrip>
       <Readout label="Flights" value={<span className="tabular-nums">{manifest.flights.length}</span>} />
       <Readout label="Passengers" value={<span className="tabular-nums">{allTravelers.length}</span>} />
-      <Readout label="Docs cleared" tone={verifiedCount < allTravelers.length ? 'warn' : 'ok'} value={<span className="tabular-nums">{verifiedCount}</span>} />
+      <Readout label="Documents cleared" tone={verifiedCount < allTravelers.length ? 'warn' : 'ok'} value={<span className="tabular-nums">{verifiedCount}</span>} />
       <Readout label="Checked in" value={<span className="tabular-nums">{checkedInCount}</span>} />
       <Readout label="Boarded" tone={boardedCount ? 'ok' : undefined} value={<span className="tabular-nums">{boardedCount}</span>} />
     </ReadoutStrip>}
@@ -127,7 +127,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
           <TitleLine as="h2" tone={statusTone(flight.status)} status={flight.status} className="text-foreground">
             <Link id={`flight-${flight.id}`} href={`${detailBase}/${flight.id}`} className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="tabular-nums text-xl font-semibold  tracking-tight">{flight.flightNumber}</span><Route from={flight.origin.iataCode} to={flight.destination.iataCode} className="text-base" /></Link>
           </TitleLine>
-          <p className="text-sm text-muted-foreground">{flight.origin.city} – {flight.destination.city} · <span className="capitalize">{flight.status.replaceAll('_', ' ')}</span> · <span className="tabular-nums ">{flight.travelers.length}</span> pax</p>
+          <p className="text-sm text-muted-foreground">{flight.origin.city} – {flight.destination.city} · {statusText(flight.status)} · <span className="tabular-nums ">{flight.travelers.length}</span> pax</p>
         </div>
         <dl className="flex shrink-0 flex-wrap gap-x-6 gap-y-2">
           <FlightFact label="Departs" value={departureDateTime.format(new Date(flight.scheduledDepartureAt))} />
@@ -155,7 +155,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
             </div>
             {pass && <span className="inline-flex items-baseline gap-3 text-xs text-muted-foreground">{pass.boardingGroup && <span>Grp <span className="tabular-nums text-sm font-medium  text-foreground">{pass.boardingGroup}</span></span>}<span>Seat <span className="tabular-nums text-base font-semibold  text-foreground">{pass.seatDesignator ?? '—'}</span></span></span>}
           </div>
-          <p className="text-xs text-muted-foreground">Segment <span className="capitalize">{traveler.segmentStatus.replaceAll('_', ' ')}</span>{traveler.passenger.dateOfBirth ? <> · DOB <span className="tabular-nums ">{traveler.passenger.dateOfBirth}</span></> : null}</p>
+          <p className="text-xs text-muted-foreground">Seat {statusText(traveler.segmentStatus).toLowerCase()}{traveler.passenger.dateOfBirth ? <> · DOB <span className="tabular-nums ">{traveler.passenger.dateOfBirth}</span></> : null}</p>
           {!documentsCleared && <div className="border-t pt-3">
             {currentDocument ? <div className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_10rem_auto] lg:items-end">
               <Field label="Reference"><input value={verify.providerReference} onChange={event => setVerificationInputs(values => ({ ...values, [key]: { ...verify, providerReference: event.target.value } }))} placeholder="Provider or manual review reference" className={cn(deskInput, 'tabular-nums')} /></Field>
@@ -186,7 +186,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
       })}</Panel>
     </section>)}
 
-    <DeskSection id="refund-cleanup-heading" title="Refund / void follow-up" count={cleanup.totalCount} actions={<div className="flex items-center gap-2"><span className="tabular-nums text-xs  text-muted-foreground">{cleanup.items.length} on page</span>{cleanup.hasNextPage && cleanupNextHref ? <Track><Pill asChild size="sm"><Link href={cleanupNextHref}>Next {cleanup.pageSize}<ChevronRight /></Link></Pill></Track> : cleanup.hasNextPage ? <span className="text-xs text-muted-foreground">More exist; reload</span> : null}</div>}>
+    <DeskSection id="refund-cleanup-heading" title="Refund follow-up" count={cleanup.totalCount} actions={<div className="flex items-center gap-2"><span className="tabular-nums text-xs  text-muted-foreground">{cleanup.items.length} on page</span>{cleanup.hasNextPage && cleanupNextHref ? <Track><Pill asChild size="sm"><Link href={cleanupNextHref}>Next {cleanup.pageSize}<ChevronRight /></Link></Pill></Track> : cleanup.hasNextPage ? <span className="text-xs text-muted-foreground">More exist; reload</span> : null}</div>}>
       {cleanup.items.length ? <Panel className="divide-y">{cleanup.items.map(item => <article key={item.id} className="space-y-2.5 px-4 py-3">
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -198,7 +198,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
           </div>
           <span className="tabular-nums text-xs  text-muted-foreground">{departureDateTime.format(new Date(item.scheduledDepartureAt))}</span>
         </div>
-        <p className="text-xs text-muted-foreground">Booking <span className="capitalize">{item.bookingStatus}</span> · Segment <span className="tabular-nums ">{item.sequence}</span> <span className="capitalize">{item.segmentStatus}</span> · Flight <span className="capitalize">{item.flightStatus}</span></p>
+        <p className="text-xs text-muted-foreground">Booking {statusText(item.bookingStatus).toLowerCase()} · Leg <span className="tabular-nums ">{item.sequence}</span> {statusText(item.segmentStatus).toLowerCase()} · Flight {statusText(item.flightStatus).toLowerCase()}</p>
         <dl className="grid min-w-0 gap-x-6 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
           <ArtifactFact label="Check-ins" value={`${item.artifacts.checkIns} · ${item.artifacts.boardedCheckIns} boarded`} />
           <ArtifactFact label="Boarding passes" value={`${item.artifacts.boardingPasses} · ${item.artifacts.boardedPasses} boarded`} />
@@ -214,7 +214,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
           {item.gate === 'blocked_by_boarded_or_flown' ? <Notice tone="bad" className="w-full">Blocked: <span className="tabular-nums ">{item.boardedOrFlownSegmentCount}</span> boarded/flown segments, <span className="tabular-nums ">{item.boardedPassengerArtifactCount}</span> boarded artifacts</Notice> : item.gate === 'blocked_by_artifact_disposition' ? <Notice tone="bad" className="w-full">Blocked: <span className="tabular-nums ">{item.artifacts.directBags + item.artifacts.routeLinkedBags}</span> bag references, <span className="tabular-nums ">{item.artifacts.paidOrInconsistentSeats}</span> paid/inconsistent seats, <span className="tabular-nums ">{item.artifacts.activeAncillaryCoupons}</span> open ancillary coupons</Notice> : item.gate === 'cancelled_requires_reconciliation' ? <Notice tone="bad" className="w-full">Cancelled with artifacts remaining; no cleanup command</Notice> : item.gate === 'booking_desk_cancel_review' && manifest.canOpenBookingDesk ? <GateState tone="warn">Cancellation review</GateState> : item.gate === 'read_only' ? <GateState tone="idle">Read-only for this role</GateState> : item.bookingStatus === 'cancelled' ? <GateState tone="idle">Cancelled; artifacts retained</GateState> : <GateState tone="warn">Review required</GateState>}
           {item.gate === 'booking_desk_cancel_review' && manifest.canOpenBookingDesk && <Track><Pill asChild size="sm"><Link href={`/dashboard/platform/bookings?locator=${encodeURIComponent(item.recordLocator)}`}>Open in Booking Desk<ChevronRight /></Link></Pill></Track>}
         </div>
-      </article>)}</Panel> : <Well>{cleanup.totalCount === 0 ? 'No refund/void segments' : 'No rows on this page. Reload the manifest.'}</Well>}
+      </article>)}</Panel> : <Well>{cleanup.totalCount === 0 ? 'Nothing to follow up' : 'No rows on this page. Reload the manifest.'}</Well>}
       {cleanup.hasNextPage && <p className="mt-2 text-xs text-muted-foreground">More records on the next page</p>}
     </DeskSection>
   </div>
@@ -228,7 +228,7 @@ function FlightFact({ label, value, large }: { label: string; value: ReactNode; 
 }
 
 function PassengerState({ label, value, tone }: { label: string; value: string; tone: DeskTone }) {
-  return <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs text-muted-foreground">{label}<StatusDot tone={tone} className="-translate-y-[0.05em] size-1.5 shadow-none" /><span className="font-medium capitalize text-foreground">{value.replaceAll('_', ' ')}</span></span>
+  return <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap text-xs text-muted-foreground">{label}<StatusDot tone={tone} className="-translate-y-[0.05em] size-1.5 shadow-none" /><span className="font-medium text-foreground">{statusText(value)}</span></span>
 }
 
 function ArtifactFact({ label, value }: { label: string; value: string }) {

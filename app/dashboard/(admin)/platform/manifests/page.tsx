@@ -5,5 +5,5 @@ import { PlatformManifestsPage } from '@/features/platform/screens/Canonical/Pla
 export default gatePlatformPage('manifests', PlatformManifestsPage)
 
 export async function generateMetadata() {
-  return staffTitle('Manifests')
+  return staffTitle('Activity log')
 }

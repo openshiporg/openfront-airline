@@ -255,7 +255,7 @@ export async function StationsPage({ searchParams }: { searchParams?: SearchPara
                           {[row.canCheckIn && 'Check-in', row.canAcceptBags && 'Bags', row.canBoard && 'Boarding'].filter(Boolean).join(', ') || <span className="text-muted-foreground">No duties</span>}
                         </p>
                         <p className="pl-[1.375rem] tabular-nums text-muted-foreground lg:pl-0">
-                          {from ?? 'Immediately'} to {until ?? 'Open-ended'}
+                          {until ? `${from ?? 'Now'} to ${until}` : `Since ${from ?? 'now'}`}
                         </p>
                         <div className="min-w-0 pl-[1.375rem] lg:pl-0">
                           <StationAssignmentActions

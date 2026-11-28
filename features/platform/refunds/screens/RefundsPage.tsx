@@ -125,7 +125,7 @@ export async function RefundsPage({ searchParams }: { searchParams?: SearchParam
 
         <FilterBar action={PATH}>
           {status && <input type="hidden" name="status" value={status} />}
-          <Field label="Record locator or refund key" className="sm:flex-1">
+          <Field label="Booking reference or refund number" className="sm:flex-1">
             <span className="relative">
               <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input type="search" name="q" defaultValue={q} maxLength={80} className={`${deskInput} pl-9 tabular-nums`} />
