@@ -380,7 +380,7 @@ export async function PlatformOffersPage({ searchParams }: { searchParams: Searc
     {!response.success ? <><Failure error={response.error} />{latestOffersHref && <PageLink href={latestOffersHref}>Latest held fares</PageLink>}</> : <>
       {search ? <ShoppingResults flights={response.data.airlineFlightOptions} passengers={response.data.passengers} defaultTimezone={response.data.authenticatedItem?.carrier?.defaultTimezone ?? 'UTC'} /> : <Empty>Enter a route and date.</Empty>}
       <DeskSection title="Held fares" count={offerPage?.totalCount ?? 0} actions={offerPage?.hasNextPage && nextOffersHref ? <PageLink href={nextOffersHref}>Next 10</PageLink> : undefined}>
-        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{statusText(offer.source)} · {plural(offer.passengersCount ?? 0, 'traveler')} · {new Date(offer.expiresAt).getTime() < Date.now() ? 'expired' : 'expires'} <DateText value={offer.expiresAt} /></p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
+        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{statusText(offer.source)} · {plural(offer.passengersCount ?? 0, 'traveler')} {offer.status === 'accepted' ? ' · booked' : <> · {new Date(offer.expiresAt).getTime() < Date.now() ? 'expired' : 'expires'} <DateText value={offer.expiresAt} /></>}</p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
           : offerPage?.state === 'stale' ? <StateNotice href={latestOffersHref} label="Latest held fares">This page is out of date.</StateNotice>
             : offerPage?.state === 'inconsistent' ? <StateNotice href={offerWorklistHref('/dashboard/platform/offers', shoppingState)} label="Reload">No rows returned for {plural(offerPage.totalCount, 'held fare')}.</StateNotice>
               : <Empty>No held fares yet.</Empty>}
@@ -471,6 +471,15 @@ export async function PlatformPaymentsPage({ searchParams }: { searchParams?: Se
   </Shell>
 }
 
+/** "booking.create-from-offer" reads "Booking created from offer"; "check-in.create" reads "Check in created". */
+function activityTitle(action?: string | null) {
+  const past: Record<string, string> = { create: 'created', update: 'updated', issue: 'issued', assign: 'assigned', cancel: 'cancelled', process: 'processed', approve: 'approved', reject: 'rejected', void: 'voided', hide: 'hidden', publish: 'published', accept: 'accepted', revoke: 'revoked', verify: 'verified', load: 'loaded', board: 'boarded', close: 'closed', open: 'opened', request: 'requested', checkout: 'checkout started' }
+  const words = String(action ?? '').split(/[._-]+/).filter(Boolean)
+  const at = words.findIndex(word => past[word])
+  if (at > 0) words[at] = past[words[at]]
+  return statusText(words.join(' '))
+}
+
 export async function PlatformManifestsPage({ searchParams }: { searchParams?: SearchParams } = {}) {
   const params = searchParams ? await searchParams : {}
   const filters = worklistSearch(params, [])
@@ -515,7 +524,7 @@ export async function PlatformManifestsPage({ searchParams }: { searchParams?: S
               : auditPage?.state === 'empty' ? <Empty>No audit events.</Empty>
                 : auditPage?.state === 'stale' ? <StateNotice href={firstAuditPageHref} label="First page">This page is out of date.</StateNotice>
                   : auditPage?.state === 'inconsistent' ? <StateNotice href={withWorklistSearch(auditEventWorklistHref('/dashboard/platform/manifests'), filters)} label="Reload">Audit rows and their count disagree.</StateNotice>
-                    : auditPage?.state === 'ready' ? <div className="space-y-3">{firstAuditPageHref && <PageLink href={firstAuditPageHref}>First page</PageLink>}<Panel className="divide-y">{auditPage.items.map(event => <RowLink key={event.id} href={detailWithReturn(`/dashboard/platform/manifests/${event.id}`, params)}><div className="min-w-0"><h3 className="text-sm font-medium">{statusText(String(event.action ?? '').replace(/[._-]+/g, ' '))}</h3><p className="mt-0.5 text-xs text-muted-foreground">{statusText(String(event.aggregateType ?? 'Record').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase())} · {event.actor?.name ?? event.approvedAgent?.legalName ?? 'Automatic'} · {statusText(event.source === 'platform' ? 'staff desk' : event.source === 'storefront' ? 'website' : event.source)}</p></div><p className="tabular-nums text-xs text-muted-foreground"><DateText value={event.occurredAt} /></p></RowLink>)}</Panel></div>
+                    : auditPage?.state === 'ready' ? <div className="space-y-3">{firstAuditPageHref && <PageLink href={firstAuditPageHref}>First page</PageLink>}<Panel className="divide-y">{auditPage.items.map(event => <RowLink key={event.id} href={detailWithReturn(`/dashboard/platform/manifests/${event.id}`, params)}><div className="min-w-0"><h3 className="text-sm font-medium">{activityTitle(event.action)}</h3><p className="mt-0.5 text-xs text-muted-foreground">{statusText(String(event.aggregateType ?? 'Record').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase())} · {event.actor?.name ?? event.approvedAgent?.legalName ?? 'Automatic'} · {statusText(event.source === 'platform' ? 'staff desk' : event.source === 'storefront' ? 'website' : event.source)}</p></div><p className="tabular-nums text-xs text-muted-foreground"><DateText value={event.occurredAt} /></p></RowLink>)}</Panel></div>
                       : <Failure error="Audit worklist state is unavailable" />}
     </DeskSection>}
   </Shell>
