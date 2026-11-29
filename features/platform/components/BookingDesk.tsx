@@ -262,7 +262,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
           <p className="break-words text-sm text-muted-foreground">{offer.passengers.map(passenger => `${passenger.givenName} ${passenger.familyName}`).join(', ')}</p>
         </div>
         <Track className="self-start sm:self-auto"><Pill variant="primary" disabled={Boolean(working) || originalCommandUnavailable || Boolean(originalBookingCommand && originalBookingCommand.offer !== offer.id)} onClick={() => accept(offer)}>{working === offer.id ? 'Working…' : 'Accept & book'}</Pill></Track>
-      </article>)}</Panel> : <Well>No held offers. <Link href="/dashboard/platform/offers" className="font-medium text-foreground underline underline-offset-2">Offers</Link></Well>}
+      </article>)}</Panel> : <Well>No fares on hold. <Link href="/dashboard/platform/offers" className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-2 sm:min-h-0">Sell a flight</Link></Well>}
     </DeskSection>}
     {!sectionErrors.evidence && <DeskSection title="Payment approvals" count={awaitingEvidence.length}>
       {awaitingEvidence.length ? <Panel className="divide-y">{awaitingEvidence.map(evidence => <article key={evidence.id} className="flex min-w-0 flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">

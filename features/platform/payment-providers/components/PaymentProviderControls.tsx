@@ -34,7 +34,7 @@ export function NewManualProvider({ carrierCode }: { carrierCode: string }) {
   if (!open) {
     return (
       <Track>
-        <Pill variant="primary" onClick={() => { setError(null); setOpen(true) }}>Manual settlement</Pill>
+        <Pill variant="primary" onClick={() => { setError(null); setOpen(true) }}>Add a manual method</Pill>
       </Track>
     )
   }
@@ -42,7 +42,7 @@ export function NewManualProvider({ carrierCode }: { carrierCode: string }) {
   return (
     <Panel className="p-4">
       <form onSubmit={submit} className="space-y-4">
-        <h2 className="text-sm font-semibold text-foreground">Manual settlement</h2>
+        <h2 className="text-sm font-semibold text-foreground">Add a manual payment method</h2>
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           <Field label="Name">
             <input required maxLength={120} value={name} onChange={event => setName(event.target.value)} className={deskInput} />
@@ -108,7 +108,7 @@ export function NewStripeProvider() {
   if (!open) {
     return (
       <Track>
-        <Pill onClick={() => { setError(null); setOpen(true) }}>Card payments (Stripe)</Pill>
+        <Pill onClick={() => { setError(null); setOpen(true) }}>Add Stripe</Pill>
       </Track>
     )
   }

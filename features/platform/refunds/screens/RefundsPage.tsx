@@ -159,12 +159,12 @@ export async function RefundsPage({ searchParams }: { searchParams?: SearchParam
                   <div key={refund.id} className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 py-3">
                     <div className="min-w-0 space-y-1">
                       <TitleLine as="h3" tone={refundTone(refund.status)} status={refundStatusLabel(refund.status)} className="text-sm font-medium">
-                        <Link href={`${PATH}/${refund.id}`} className="py-2 tabular-nums font-semibold tracking-tight text-foreground hover:underline hover:underline-offset-4">{refund.refundKey ?? refund.id}</Link>
+                        <Link href={`${PATH}/${refund.id}`} className="py-3 sm:py-2 tabular-nums font-semibold tracking-tight text-foreground hover:underline hover:underline-offset-4">{refund.refundKey ?? refund.id}</Link>
                         <span className="ml-2 text-xs font-normal text-muted-foreground">{refundStatusLabel(refund.status)}</span>
                       </TitleLine>
                       <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-4 text-xs text-muted-foreground">
                         {refund.booking?.recordLocator ? (
-                          <Link href={bookingDeskHref(refund.booking.recordLocator)} className="py-2 tabular-nums font-semibold tracking-wider text-foreground underline-offset-4 hover:underline">{refund.booking.recordLocator}</Link>
+                          <Link href={bookingDeskHref(refund.booking.recordLocator)} className="py-3 sm:py-2 tabular-nums font-semibold tracking-wider text-foreground underline-offset-4 hover:underline">{refund.booking.recordLocator}</Link>
                         ) : <span>Booking unavailable</span>}
                         <span>{REFUND_REASON_LABEL[refund.reason ?? ''] ?? refund.reason ?? 'No reason'}</span>
                       </p>
