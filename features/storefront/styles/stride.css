@@ -369,7 +369,7 @@
 .af-footer-nav { font-size: var(--af-text-sm); }
 /* Phones: the policy links sit above the legal name, so neither runs into the sweep in the corner. */
 @media (max-width: 639px) { .af-footer-legal-row { flex-direction: column; align-items: flex-start; } .af-footer-legal-row .af-footer-policies { order: -1; } }
-.af-footer-nav a { display: inline-flex; align-items: center; min-height: var(--af-control-sm); color: var(--af-on-deep-2); }
+.af-footer-nav a { display: inline-flex; align-items: center; min-height: var(--af-control-sm); min-width: var(--af-control-sm); color: var(--af-on-deep-2); }
 .af-footer-nav a:hover { color: var(--af-on-deep); text-decoration: underline; text-underline-offset: 4px; }
 /* The links stay clear of the sweep in the corner. */
 @media (min-width: 1024px) { .af-footer-nav { margin-left: auto; margin-right: min(var(--af-sweep-clear), 15vw); justify-content: flex-end; } }
@@ -543,7 +543,7 @@
 .af-seat[data-state="paid"] { background: repeating-linear-gradient(135deg, var(--af-paper-2) 0 4px, var(--af-card) 4px 8px); color: var(--af-ink-3); }
 /* Seat map key and row/column labels: read at the body's small size, never below 12px. */
 /* Seat map: seats sit a half-step apart, closer than the 8px grid, as cabin seats do. */
-.af-seat-map { --af-seat-gap: calc(var(--af-space-1) * 1.5); display: grid; gap: var(--af-seat-gap); width: fit-content; margin-inline: auto; }
+.af-seat-map { --af-seat-gap: var(--af-space-1); display: grid; gap: var(--af-seat-gap); width: fit-content; margin-inline: auto; }
 .af-seat-row { display: flex; align-items: center; gap: var(--af-seat-gap); }
 .af-seat-key { display: flex; flex-wrap: wrap; gap: var(--af-space-1) var(--af-space-4); font-size: var(--af-text-xs); color: var(--af-ink-3); }
 .af-seat-key li { display: inline-flex; align-items: center; gap: var(--af-space-2); }

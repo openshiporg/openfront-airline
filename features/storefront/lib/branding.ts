@@ -10,7 +10,7 @@ export type CarrierBrand = {
 }
 
 // The storefront's tab icon is the carrier's wing; the root layout's icon belongs to the staff dashboard.
-const STOREFRONT_ICONS: Metadata['icons'] = { icon: [{ url: '/storefront/wing.svg', type: 'image/svg+xml' }] }
+const STOREFRONT_ICONS: Metadata['icons'] = { icon: [{ url: '/storefront/wing.svg', type: 'image/svg+xml' }], apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }] }
 
 export function carrierMetadata(carrier: CarrierBrand | null): Metadata {
   if (!carrier || carrier.storefrontConfigured === false) return {

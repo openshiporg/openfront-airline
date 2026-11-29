@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
         destination,
         permanent: false,
       })),
+      { source: '/policies', destination: '/policies/fares', permanent: false },
       { source: '/robots.txt', destination: '/api/robots.txt', permanent: false },
       { source: '/sitemap.xml', destination: '/api/sitemap.xml', permanent: false },
     ]

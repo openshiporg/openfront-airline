@@ -95,7 +95,7 @@ export function AccountPanel({ carrierCode }: { carrierCode: string }) {
           </> : <button type="button" onClick={() => { setView('signin'); setStatus(null) }} className="af-link af-link-target">Back to sign in</button>}
         </div>
       </form>
-      <p className="text-center text-sm text-[var(--af-ink-2)]">No account? You can still <Link href="/manage-booking" className="af-link">find a booking</Link> with its reference and your last name.</p>
+      <p className="text-center text-sm text-[var(--af-ink-2)]">No account? Use the booking reference and your last name.<br /><Link href="/manage-booking" className="af-link af-link-target">Find a booking</Link></p>
     </div>
   }
 
