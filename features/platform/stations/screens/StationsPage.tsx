@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
+import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import {
   DeskHeader,
@@ -43,10 +44,8 @@ function one(value: string | string[] | undefined) {
 }
 
 function formatInstant(value: string | null | undefined) {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+  if (!value || Number.isNaN(new Date(value).getTime())) return null
+  return <ViewerTime value={value} style="date" />
 }
 
 /** Persisted status plus the validity window: what requireStationCapability will actually honour now. */
@@ -245,7 +244,7 @@ export async function StationsPage({ searchParams }: { searchParams?: SearchPara
                         <div className="min-w-0">
                           <TitleLine as="h3" tone={state.tone} status={state.label} className="font-medium text-foreground">
                             {row.user ? (
-                              <Link href={hrefWith(filters, { user: row.user.id })} className="py-3 sm:py-2 hover:underline hover:underline-offset-4">{row.user.name || row.user.email || 'Unnamed user'}</Link>
+                              <Link href={hrefWith(filters, { user: row.user.id })} className="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4 sm:min-h-0">{row.user.name || row.user.email || 'Unnamed user'}</Link>
                             ) : 'User unavailable'}
                             <span className="ml-2 text-xs font-normal text-muted-foreground">{state.label}</span>
                           </TitleLine>
@@ -255,7 +254,7 @@ export async function StationsPage({ searchParams }: { searchParams?: SearchPara
                           {[row.canCheckIn && 'Check-in', row.canAcceptBags && 'Bags', row.canBoard && 'Boarding'].filter(Boolean).join(', ') || <span className="text-muted-foreground">No duties</span>}
                         </p>
                         <p className="pl-[1.375rem] tabular-nums text-muted-foreground lg:pl-0">
-                          {until ? `${from ?? 'Now'} to ${until}` : `Since ${from ?? 'now'}`}
+                          {until ? <>{from ?? 'Now'} to {until}</> : <>Since {from ?? 'now'}</>}
                         </p>
                         <div className="min-w-0 pl-[1.375rem] lg:pl-0">
                           <StationAssignmentActions

@@ -197,7 +197,7 @@ export async function PlatformBookingsPage({ searchParams }: { searchParams?: Se
     ? bookingWorklistNextHref('/dashboard/platform/bookings', locator, bookingPage.nextCursor)
     : null
   return <Shell title="Bookings" eyebrow="Reservations" meta={bookingPage ? <span className="tabular-nums ">{plural(bookingPage.totalCount, 'booking')}</span> : undefined}>
-    <FilterBar action="/dashboard/platform/bookings"><Field label="Booking, name or email" className="sm:flex-1"><span className="relative"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input name="q" type="search" defaultValue={locator} placeholder="628A33, Castellanos or name@email.com" className={`${deskInput} pl-9`} /></span></Field><Track><Pill type="submit">Find</Pill>{(locator || bookingCursor) && <Pill asChild><Link href="/dashboard/platform/bookings">{locator ? 'Clear' : 'First page'}</Link></Pill>}</Track></FilterBar>
+    <FilterBar action="/dashboard/platform/bookings"><Field label="Booking, name or email" className="sm:flex-1"><span className="relative"><Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input name="q" type="search" defaultValue={locator} placeholder="Reference, last name or email" className={`${deskInput} pl-9`} /></span></Field><Track><Pill type="submit">Find</Pill>{(locator || bookingCursor) && <Pill asChild><Link href="/dashboard/platform/bookings">{locator ? 'Clear' : 'First page'}</Link></Pill>}</Track></FilterBar>
     {response.success ? <BookingDesk offers={response.data.offers} bookings={bookingPage?.items ?? []} bookingCount={bookingPage?.totalCount ?? 0} bookingHasNextPage={bookingPage?.hasNextPage ?? false} bookingNextHref={bookingNextHref} refundCleanupBookings={response.data.refundCleanupBookings.slice(0, 100)} refundCleanupTruncated={response.data.refundCleanupBookingsCount > 100} evidences={response.data.manualPaymentEvidences} sectionErrors={response.sectionErrors} detailBase="/dashboard/platform/bookings" /> : <Failure error="Bookings could not be loaded" />}
   </Shell>
 }
@@ -375,15 +375,15 @@ export async function PlatformOffersPage({ searchParams }: { searchParams: Searc
   const offerPage = response.success ? offerWorklistPage(response.data.offers, response.data.offersCount, offerCursor) : null
   const nextOffersHref = offerPage?.nextCursor ? offerWorklistHref('/dashboard/platform/offers', shoppingState, offerPage.nextCursor) : null
   const latestOffersHref = offerCursor ? offerWorklistHref('/dashboard/platform/offers', shoppingState) : null
-  return <Shell title="Sell a flight" eyebrow="Retailing" meta={offerPage ? <span className="tabular-nums ">{plural(offerPage.totalCount, 'held fare')}</span> : undefined}>
+  return <Shell title="Sell a flight" eyebrow="Retailing" meta={offerPage ? <span className="tabular-nums ">{plural(offerPage.totalCount, 'fare')}</span> : undefined}>
     <FilterBar action="/dashboard/platform/offers" method="get"><Field label="From" className="sm:w-28"><input name="origin" defaultValue={origin} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="JFK" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="To" className="sm:w-28"><input name="destination" defaultValue={destination} maxLength={3} required pattern="[A-Za-z]{3}" placeholder="BOS" className={`${deskInput} tabular-nums uppercase`} /></Field><Field label="Date" className="sm:w-44"><PlatformDateInput name="date" defaultValue={date} required /></Field><Track><Pill type="submit" variant="primary">Find flights</Pill></Track></FilterBar>
-    {!response.success ? <><Failure error={response.error} />{latestOffersHref && <PageLink href={latestOffersHref}>Latest held fares</PageLink>}</> : <>
+    {!response.success ? <><Failure error={response.error} />{latestOffersHref && <PageLink href={latestOffersHref}>Latest fares</PageLink>}</> : <>
       {search ? <ShoppingResults flights={response.data.airlineFlightOptions} passengers={response.data.passengers} defaultTimezone={response.data.authenticatedItem?.carrier?.defaultTimezone ?? 'UTC'} /> : <Empty>Enter a route and date.</Empty>}
-      <DeskSection title="Held fares" count={offerPage?.totalCount ?? 0} actions={offerPage?.hasNextPage && nextOffersHref ? <PageLink href={nextOffersHref}>Next 10</PageLink> : undefined}>
-        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{statusText(offer.source)} · {plural(offer.passengersCount ?? 0, 'traveler')} {offer.status === 'accepted' ? ' · booked' : <> · {new Date(offer.expiresAt).getTime() < Date.now() ? 'expired' : 'expires'} <DateText value={offer.expiresAt} /></>}</p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
-          : offerPage?.state === 'stale' ? <StateNotice href={latestOffersHref} label="Latest held fares">This page is out of date.</StateNotice>
-            : offerPage?.state === 'inconsistent' ? <StateNotice href={offerWorklistHref('/dashboard/platform/offers', shoppingState)} label="Reload">No rows returned for {plural(offerPage.totalCount, 'held fare')}.</StateNotice>
-              : <Empty>No held fares yet.</Empty>}
+      <DeskSection title="Recent fares" count={offerPage?.totalCount ?? 0} actions={offerPage?.hasNextPage && nextOffersHref ? <PageLink href={nextOffersHref}>Next 10</PageLink> : undefined}>
+        {offerPage?.items.length ? <Panel className="divide-y">{offerPage.items.map(offer => <RowLink key={offer.id} href={detailWithReturn(`/dashboard/platform/offers/${offer.id}`, params)}><div className="min-w-0"><TitleLine as="h3" tone={statusTone(offer.status)} status={offer.status} className="tabular-nums text-sm font-semibold tracking-wide">{offer.offerNumber}</TitleLine><p className="mt-0.5 pl-4 text-xs text-muted-foreground">{statusText(offer.source)}{offer.passengersCount ? ` · ${plural(offer.passengersCount, 'traveler')}` : ''} {offer.status === 'accepted' ? ' · booked' : <> · {new Date(offer.expiresAt).getTime() < Date.now() ? 'expired' : 'expires'} <DateText value={offer.expiresAt} /></>}</p></div><div className="text-right"><p className="tabular-nums text-sm font-semibold "><Money amount={offer.totalAmount} currency={offer.currencyCode} /></p><StatusLabel status={offer.status} /></div></RowLink>)}</Panel>
+          : offerPage?.state === 'stale' ? <StateNotice href={latestOffersHref} label="Latest fares">This page is out of date.</StateNotice>
+            : offerPage?.state === 'inconsistent' ? <StateNotice href={offerWorklistHref('/dashboard/platform/offers', shoppingState)} label="Reload">No rows returned for {plural(offerPage.totalCount, 'fare')}.</StateNotice>
+              : <Empty>No fares yet.</Empty>}
       </DeskSection>
     </>}
   </Shell>
@@ -588,8 +588,6 @@ export async function PlatformSettingsPage({ searchParams }: { searchParams?: Se
 }
 
 function passengerRefLabel(key: string | null | undefined) {
-  if (!key) return 'No reference'
-  const parts = key.split(':')
-  const tail = (parts[parts.length - 1] ?? key).slice(0, 8)
-  return `${parts[1] === 'WEB' ? 'Online booking' : 'Passenger'} ref ${tail}`
+  const origin = key?.split(':')[1]
+  return origin === 'WEB' ? 'Booked online' : origin === 'DESK' ? 'Added at the desk' : ''
 }

@@ -570,7 +570,7 @@
 .af-timetable tbody tr { vertical-align: middle; }
 .af-timetable td { padding-block: 0; }
 /* The destination link is the row's 44px tap target, so the row needs no extra padding. */
-.af-timetable-link { display: inline-flex; align-items: center; min-height: var(--af-control-sm); font-weight: 600; text-underline-offset: 4px; }
+.af-timetable-link { display: inline-flex; align-items: center; min-height: var(--af-control-sm); min-width: var(--af-control-sm); font-weight: 600; text-underline-offset: 4px; }
 .af-timetable tr:hover .af-timetable-link { text-decoration: underline; }
 /* Phones: the table sizes to its content and the day chips shrink so the seven-day column fits 402px. */
 @media (max-width: 639px) {

@@ -10,6 +10,7 @@ import { TicketStatusLabel, ticketTone } from '@/features/platform/tickets/compo
 import { StatusTrack } from '@/features/platform/tickets/components/StatusTrack'
 import { TICKETING_ACTOR_QUERY, TICKET_STATUSES, canReadTickets, statusText, type TicketStatus, type TicketingActor } from '@/features/platform/tickets/lib/tickets'
 import { plural } from '@/features/platform/lib/plural'
+import { dayText } from '@/features/platform/lib/day'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -118,15 +119,15 @@ export async function TicketListPage({ searchParams }: { searchParams?: SearchPa
                   <li key={ticket.id} className="flex min-w-0 flex-col gap-x-4 gap-y-1 px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="min-w-0 sm:flex-1">
                       <TitleLine as="h3" tone={ticketTone(ticket.status)} status={ticket.status ?? undefined} className="text-sm font-semibold">
-                        <Link href={detailWithReturn(`${BASE}/${ticket.id}`, returnParams)} className="py-3 sm:py-2 tabular-nums  tracking-wide underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{ticket.ticketNumber ?? '--'}</Link>
+                        <Link href={detailWithReturn(`${BASE}/${ticket.id}`, returnParams)} className="inline-flex min-h-11 items-center sm:min-h-0 tabular-nums  tracking-wide underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{ticket.ticketNumber ?? '--'}</Link>
                       </TitleLine>
                       <p className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 pl-4 text-sm">
-                        <span className="text-foreground">{[ticket.passenger?.givenName, ticket.passenger?.familyName].filter(Boolean).join(' ') || 'Passenger unavailable'}</span>
-                        {locator && <Link href={`/dashboard/platform/bookings?locator=${encodeURIComponent(locator)}`} className="py-3 sm:py-2 tabular-nums text-sm  text-muted-foreground underline underline-offset-4 hover:text-foreground">{locator}</Link>}
+                        {(ticket.passenger?.givenName || ticket.passenger?.familyName) && <span className="text-foreground">{[ticket.passenger?.givenName, ticket.passenger?.familyName].filter(Boolean).join(' ')}</span>}
+                        {locator && <Link href={`/dashboard/platform/bookings?locator=${encodeURIComponent(locator)}`} className="inline-flex min-h-11 items-center sm:min-h-0 tabular-nums text-sm  text-muted-foreground underline underline-offset-4 hover:text-foreground">{locator}</Link>}
                       </p>
                     </div>
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 pl-4 sm:pl-0">
-                      <Code>{ticket.issuedAt ? ticket.issuedAt.slice(0, 10) : 'Not issued'}</Code>
+                      <span className="tabular-nums text-xs text-muted-foreground">{dayText(ticket.issuedAt) ?? 'Not issued'}</span>
                       {ticket.couponsCount != null && <span className="tabular-nums text-xs  text-muted-foreground">{ticket.couponsCount === 1 ? '1 flight' : `${ticket.couponsCount} flights`}</span>}
                       <span className="tabular-nums text-sm  text-foreground">{formatMinorUnits(ticket.totalAmount, ticket.currencyCode)}</span>
                       <TicketStatusLabel status={ticket.status} />

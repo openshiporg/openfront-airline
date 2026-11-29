@@ -8,6 +8,7 @@ import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Code, DeskSection, Field, Notice, Panel, Pill, Readout, ReadoutStrip, Route, StatusDot, TitleLine, Track, Well, deskInput, statusText, statusTone, type DeskTone } from '@/features/platform/components/desk'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
+import { dayText } from '@/features/platform/lib/day'
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
 
 type DocumentSummary = { id: string; documentType: string; documentNumberLast4: string; status: string; expiresAt?: string | null }
@@ -101,7 +102,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
 
   // Manifests are station-scoped: an operator with no active station assignment sees none, whatever is flying.
   if (manifest.noStationScope) return <Well>No departures to show: manifests list the stations you are assigned to, and you have no active station assignment. Ask an administrator to assign your stations under Stations &amp; access.</Well>
-  if (!manifest.flights.length && !manifest.refundCleanup.items.length && manifest.refundCleanup.totalCount === 0) return <Well>No flights for <span className="tabular-nums  text-foreground">{manifest.serviceDate}</span></Well>
+  if (!manifest.flights.length && !manifest.refundCleanup.items.length && manifest.refundCleanup.totalCount === 0) return <Well>No flights for <span className="tabular-nums  text-foreground">{dayText(manifest.serviceDate) ?? manifest.serviceDate}</span></Well>
   const allTravelers = manifest.flights.flatMap(flight => flight.travelers)
   const checkedInCount = allTravelers.filter(traveler => traveler.checkIn?.status === 'checked_in' || traveler.checkIn?.boardingPass?.status === 'boarded').length
   const boardedCount = allTravelers.filter(traveler => traveler.checkIn?.boardingPass?.status === 'boarded').length
@@ -110,7 +111,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
   return <div className="space-y-8">
     <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
       <p className="tabular-nums text-xs font-medium text-muted-foreground">{manifest.carrier ? `${manifest.carrier.name} · ${manifest.carrier.code}` : 'Carrier manifest'}</p>
-      <span className="tabular-nums text-sm  text-foreground">{manifest.serviceDate}</span>
+      <span className="tabular-nums text-sm  text-foreground">{dayText(manifest.serviceDate) ?? manifest.serviceDate}</span>
     </div>
     {manifest.flights.length > 0 && <ReadoutStrip>
       <Readout label="Flights" value={<span className="tabular-nums">{manifest.flights.length}</span>} />
@@ -121,7 +122,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
     </ReadoutStrip>}
     {message && <Notice tone={messageFailed ? 'bad' : 'ok'} role={messageFailed ? 'alert' : 'status'}>{message}</Notice>}
 
-    {!manifest.flights.length ? <Well>No ticketed flights for <span className="tabular-nums  text-foreground">{manifest.serviceDate}</span></Well> : manifest.flights.map(flight => <section key={flight.id} aria-labelledby={`flight-${flight.id}`} className="min-w-0 space-y-3">
+    {!manifest.flights.length ? <Well>No ticketed flights for <span className="tabular-nums  text-foreground">{dayText(manifest.serviceDate) ?? manifest.serviceDate}</span></Well> : manifest.flights.map(flight => <section key={flight.id} aria-labelledby={`flight-${flight.id}`} className="min-w-0 space-y-3">
       <header className="flex min-w-0 flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
           <TitleLine as="h2" tone={statusTone(flight.status)} status={flight.status} className="text-foreground">

@@ -67,16 +67,16 @@ function todayIn(timezone: string | null | undefined) {
 
 function TimeTriple({ scheduled, estimated, actual, timezone, referenceDay }: { scheduled: string | null; estimated: string | null; actual: string | null; timezone: string | null; referenceDay: string }) {
   const cells = [
-    { label: 'Sch', value: formatAirportTime(scheduled, timezone, referenceDay) },
-    { label: 'Est', value: formatAirportTime(estimated, timezone, referenceDay) },
-    { label: 'Act', value: formatAirportTime(actual, timezone, referenceDay) },
+    { label: 'Scheduled', value: formatAirportTime(scheduled, timezone, referenceDay) },
+    { label: 'Estimated', value: formatAirportTime(estimated, timezone, referenceDay) },
+    { label: 'Actual', value: formatAirportTime(actual, timezone, referenceDay) },
   ]
   return (
     <dl className="grid grid-cols-3 gap-2 tabular-nums text-xs ">
       {cells.map(cell => (
         <div key={cell.label} className="min-w-0">
-          <dt className="text-xs uppercase tracking-wider text-muted-foreground">{cell.label}</dt>
-          <dd className={cell.value ? 'text-foreground' : 'text-muted-foreground'}>{cell.value || '--'}</dd>
+          <dt className="text-xs text-muted-foreground">{cell.label}</dt>
+          <dd className={cell.value ? 'text-foreground' : 'text-muted-foreground'}>{cell.value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -84,9 +84,10 @@ function TimeTriple({ scheduled, estimated, actual, timezone, referenceDay }: { 
 }
 
 function Stand({ terminal, gate }: { terminal: string | null; gate: string | null }) {
+  if (!terminal && !gate) return null
   return (
     <span className="tabular-nums text-xs  text-muted-foreground">
-      T <span className="text-foreground">{terminal || '--'}</span> Gate <span className="text-foreground">{gate || '--'}</span>
+      {terminal && <>Terminal <span className="text-foreground">{terminal}</span> </>}{gate && <>Gate <span className="text-foreground">{gate}</span></>}
     </span>
   )
 }
@@ -125,7 +126,7 @@ function FlightRowView({ flight, canManage }: { flight: FlightRow; canManage: bo
         </TitleLine>
         <div className="flex items-baseline gap-3">
           <StatusLabel status={flight.status} />
-          <span className="tabular-nums text-xs  text-muted-foreground">Pax <span className="text-foreground">{flight.passengerCount ?? '--'}</span> Chk <span className="text-foreground">{flight.checkedInCount ?? '--'}</span></span>
+          <span className="tabular-nums text-xs  text-muted-foreground"><span className="text-foreground">{flight.passengerCount ?? 0}</span> booked · <span className="text-foreground">{flight.checkedInCount ?? 0}</span> checked in</span>
         </div>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">

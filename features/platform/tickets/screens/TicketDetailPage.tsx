@@ -7,7 +7,8 @@ import { safeDeskReturn } from '@/features/platform/lib/desk-return'
 import { Shell } from '@/features/platform/screens/Canonical/PlatformDeskPages'
 import { Code, DeskSection, Facts, Notice, Panel, Pill, Route, TitleLine, Track, Well } from '@/features/platform/components/desk'
 import { TicketStatusLabel, ticketTone } from '@/features/platform/tickets/components/TicketStatus'
-import { airportZoneLabel, instantToAirportLocal } from '@/features/platform/flight-ops/lib/airport-time'
+import { formatAirportTime } from '@/features/airline/lib/time'
+import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
 import { TICKETING_ACTOR_QUERY, canReadTickets, type TicketingActor } from '@/features/platform/tickets/lib/tickets'
 
 type Params = Promise<{ id: string }>
@@ -68,7 +69,7 @@ const TICKET_QUERY = `query PlatformTicket($id: ID!) {
 }`
 
 function utc(value: string | null) {
-  return value ? `${value.slice(0, 16).replace('T', ' ')} UTC` : '--'
+  return value ? <ViewerTime value={value} style="datetime" /> : ''
 }
 
 export async function TicketDetailPage({ params, searchParams }: { params: Params; searchParams?: SearchParams }) {
@@ -144,7 +145,7 @@ export async function TicketDetailPage({ params, searchParams }: { params: Param
                           </span>
                         </TitleLine>
                         <p className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-3 pl-4">
-                          <Code>{segment?.scheduledDepartureAt ? `${instantToAirportLocal(segment.scheduledDepartureAt, segment.origin?.timezone).replace('T', ' ')} ${airportZoneLabel(segment.scheduledDepartureAt, segment.origin?.timezone)}` : '--'}</Code>
+                          {segment?.scheduledDepartureAt && <span className="tabular-nums text-xs text-muted-foreground">{formatAirportTime(segment.scheduledDepartureAt, segment.origin?.timezone)}</span>}
                           <Code>Fare {coupon.fareBasisCode || '--'}</Code>
                           <Code>Class {coupon.bookingClassCode || '--'}{segment?.cabinCode ? ` / ${segment.cabinCode}` : ''}</Code>
                         </p>

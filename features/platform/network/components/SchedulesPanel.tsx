@@ -80,7 +80,6 @@ function ScheduleItem({ schedule, onEdit }: { schedule: ScheduleRow; onEdit: () 
         <DayChips days={scheduleDays(schedule.daysOfWeek)} />
         <span className="tabular-nums ">{dateInput(schedule.effectiveFrom) || 'Open'} / {dateInput(schedule.effectiveTo) || 'Open'}</span>
         <span className="tabular-nums ">{plural(schedule.instancesCount ?? 0, 'flight')}</span>
-        <Code>{schedule.scheduleKey}</Code>
       </div>
     </DeskRow>
   )

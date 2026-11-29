@@ -15,8 +15,9 @@ type SidebarUser = { role?: SidebarRole | null } | null | undefined
  */
 export const PLATFORM_PAGE_PERMISSIONS: Record<string, string[]> = {
   network: ['canReadNetwork', 'canManageNetwork'],
-  fares: ['canReadOffers', 'canManageOffers', 'canReadNetwork', 'canManageNetwork'],
-  schedules: ['canReadNetwork', 'canManageNetwork'],
+  // Fares needs the fare brands; Schedules needs seat inventory beside the flights. Reading the network alone is not enough for either.
+  fares: ['canReadOffers', 'canManageOffers'],
+  schedules: ['canManageNetwork', 'canReadInventory', 'canManageInventory'],
   'flight-ops': ['canReadNetwork', 'canManageNetwork'],
   inventory: ['canReadInventory', 'canManageInventory'],
   offers: ['canReadOffers', 'canManageOffers'],

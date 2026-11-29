@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { getAuthenticatedUser } from '@/features/dashboard/actions/auth'
 import { canUsePlatformPage } from '@/features/dashboard/lib/sidebarAccess'
 import { formatAirportClock } from '@/features/airline/lib/time'
+import { dayText } from '@/features/platform/lib/day'
 
 // Desks grouped by the job an operator opens them for: plan, sell, fly, settle, administer.
 const workspaceGroups = [
@@ -64,10 +65,10 @@ const NEXT_DEPARTURES_QUERY = `query OperationsNextDepartures($now: DateTime!) {
 
 // Each queue is read on its own, so a desk the operator cannot read drops out without blanking the page.
 const QUEUES = [
-  { key: 'approvals', label: 'Payments awaiting approval', href: '/dashboard/platform/bookings', query: `query OperationsQueueApprovals { count: manualPaymentEvidencesCount(where: { status: { equals: submitted } }) }` },
+  { key: 'approvals', label: 'Payments awaiting approval', href: '/dashboard/platform/payments', query: `query OperationsQueueApprovals { count: manualPaymentEvidencesCount(where: { status: { equals: submitted }, OR: [{ booking: null }, { booking: { hiddenAt: { equals: null } } }] }) }` },
   { key: 'unpaid', label: 'Unpaid bookings', href: '/dashboard/platform/bookings', query: `query OperationsQueueUnpaid { count: bookingsCount(where: { paymentStatus: { equals: unpaid }, hiddenAt: { equals: null } }) }` },
   { key: 'disruptions', label: 'Open disruptions', href: '/dashboard/platform/disruptions', query: `query OperationsQueueDisruptions { count: disruptionsCount(where: { status: { in: [detected, published, recovering] } }) }` },
-  { key: 'delayed', label: 'Delayed flights', href: '/dashboard/platform/flight-ops', query: `query OperationsQueueDelayed { count: flightInstancesCount(where: { status: { equals: delayed } }) }` },
+  { key: 'delayed', label: 'Delayed flights', href: '/dashboard/platform/flight-ops', query: `query OperationsQueueDelayed($today: DateTime!) { count: flightInstancesCount(where: { status: { equals: delayed }, serviceDate: { gte: $today } }) first: flightInstances(where: { status: { equals: delayed }, serviceDate: { gte: $today } }, orderBy: [{ serviceDate: asc }], take: 1) { serviceDate } }` },
   { key: 'bags', label: 'Mishandled bags', href: '/dashboard/platform/baggage', query: `query OperationsQueueBags { count: bagsCount(where: { status: { in: [delayed, mishandled] } }) }` },
 ] as const
 
@@ -84,7 +85,7 @@ export default async function OperationsPage() {
     getAuthenticatedUser(),
     keystoneClient<{ authenticatedItem: { onboardingStatus: string; carrierLaunched?: boolean | null; carrier?: { name: string; legalName: string; code: string; defaultCurrencyCode: string; defaultTimezone: string } | null; role?: { canManageOnboarding: boolean } | null } | null }>(`query OperatorOperationsIdentity { authenticatedItem { ... on User { onboardingStatus carrierLaunched carrier { name legalName code defaultCurrencyCode defaultTimezone } role { canManageOnboarding } } } }`),
     keystoneClient<{ flightInstances: NextFlight[] | null }>(NEXT_DEPARTURES_QUERY, { now }),
-    ...QUEUES.map(queue => keystoneClient<{ count: number | null }>(queue.query)),
+    ...QUEUES.map(queue => keystoneClient<{ count: number | null; first?: { serviceDate: string | null }[] | null }>(queue.query, queue.key === 'delayed' ? { today: `${now.slice(0, 10)}T00:00:00.000Z` } : undefined)),
   ])
   const viewer = me.success ? (me.data as { authenticatedItem?: Parameters<typeof canUsePlatformPage>[1] } | undefined)?.authenticatedItem : null
   const canOpen = (href: string) => canUsePlatformPage(href.split('/platform/')[1]?.split(/[/?#]/)[0] ?? '', viewer)
@@ -98,7 +99,9 @@ export default async function OperationsPage() {
   const flights = departures.success ? departures.data.flightInstances ?? [] : null
   const queues = QUEUES.map((queue, index) => {
     const result = queueResults[index]
-    return { ...queue, count: result.success ? result.data.count ?? 0 : null }
+    // The delayed row opens Flight operations on the day of the first delayed flight, so the count can be found there.
+    const firstDay = result.success ? result.data.first?.[0]?.serviceDate?.slice(0, 10) : null
+    return { ...queue, href: firstDay ? `${queue.href}?date=${firstDay}` : queue.href as string, count: result.success ? result.data.count ?? 0 : null }
   }).filter(queue => queue.count !== null && canOpen(queue.href))
   return <PageContainer
     title="Carrier operations"
@@ -114,10 +117,10 @@ export default async function OperationsPage() {
       {!identity.success && <Notice tone="bad">Operator identity could not be loaded.</Notice>}
       {carrier && launchStatus !== 'completed' && operator?.role?.canManageOnboarding && <OnboardingLaunchCard initialCarrier={carrier} initialServiceDate={new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)} />}
 
-      <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <DeskSection title="Next departures" count={flights?.length} actions={canOpenFlightOps ? <Link href="/dashboard/platform/flight-ops" className="py-3 sm:py-2 text-sm font-medium underline-offset-4 hover:underline">Flight operations</Link> : undefined}>
+      <div className={canOpenFlightOps ? "grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]" : "grid min-w-0 gap-8"}>
+        {canOpenFlightOps && <DeskSection title="Next departures" count={flights?.length} actions={canOpenFlightOps ? <Link href="/dashboard/platform/flight-ops" className="py-3 sm:py-2 text-sm font-medium underline-offset-4 hover:underline">Flight operations</Link> : undefined}>
           {flights === null ? <Notice tone="warn">Flights could not be loaded. Check your network access.</Notice>
-            : flights.length === 0 ? <Well>No upcoming departures. Publish a schedule to generate dated flights.</Well>
+            : flights.length === 0 ? <Well>No upcoming departures.</Well>
             : <div className="overflow-x-auto rounded-[4px] border">
               <table className="w-full text-sm md:min-w-[40rem]">
                 <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
@@ -130,7 +133,7 @@ export default async function OperationsPage() {
                     const seats = load(flight)
                     const date = flight.serviceDate?.slice(0, 10)
                     return <tr key={flight.id} className="tabular-nums [&>td]:px-2 [&>td]:py-2 sm:[&>td]:px-3">
-                      <td className="whitespace-nowrap font-semibold">{formatAirportClock(flight.estimatedDepartureAt ?? flight.scheduledDepartureAt, flight.origin?.timezone) ?? '—'}<span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">{date}</span></td>
+                      <td className="whitespace-nowrap font-semibold">{formatAirportClock(flight.estimatedDepartureAt ?? flight.scheduledDepartureAt, flight.origin?.timezone) ?? '—'}<span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">{dayText(date)}</span></td>
                       <td>{canOpenDepartures ? <Link href={`/dashboard/platform/departures?date=${encodeURIComponent(date ?? '')}&origin=${encodeURIComponent(flight.origin?.iataCode ?? '')}`} className="py-3 sm:py-2 font-semibold underline-offset-4 hover:underline">{flight.flightNumber || '—'}</Link> : <span className="font-semibold">{flight.flightNumber || '—'}</span>}<div className="sm:hidden"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></div></td>
                       <td className="hidden sm:table-cell"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></td>
                       <td className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{formatAirportClock(flight.scheduledArrivalAt, flight.destination?.timezone) ?? '—'}</td>
@@ -142,10 +145,10 @@ export default async function OperationsPage() {
                 </tbody>
               </table>
             </div>}
-        </DeskSection>
+        </DeskSection>}
 
         <DeskSection title="Needs action">
-          {queues.length === 0 ? <Well>No work queues are available to this operator.</Well>
+          {queues.length === 0 ? <Well>Nothing needs action.</Well>
             : <ul className="divide-y rounded-[4px] border">
               {queues.map(queue => <li key={queue.key}>
                 <Link href={queue.href} className="flex items-center justify-between gap-3 px-3 py-3 text-sm sm:py-2.5 hover:bg-muted/50">

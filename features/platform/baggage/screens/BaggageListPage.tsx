@@ -129,7 +129,7 @@ export async function BaggageListPage({ searchParams }: { searchParams?: SearchP
                 <div className="min-w-0 flex-1">
                   <TitleLine as="h3" tone={bagTone(bag.status)} status={bag.status ?? undefined} className="tabular-nums text-sm font-semibold  tracking-wide">{bag.tagNumber ?? '--'}</TitleLine>
                   <p className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 pl-4 text-sm text-muted-foreground">
-                    <span className="text-foreground">{[bag.passenger?.givenName, bag.passenger?.familyName].filter(Boolean).join(' ') || 'Passenger unavailable'}</span>
+                    {(bag.passenger?.givenName || bag.passenger?.familyName) && <span className="text-foreground">{[bag.passenger?.givenName, bag.passenger?.familyName].filter(Boolean).join(' ')}</span>}
                     {bag.booking?.recordLocator && <Code>{bag.booking.recordLocator}</Code>}
                   </p>
                 </div>

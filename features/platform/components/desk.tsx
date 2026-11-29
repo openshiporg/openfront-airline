@@ -143,7 +143,7 @@ export const Pill = React.forwardRef<HTMLButtonElement, PillProps>(function Pill
               active ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )
           : cn(
-              'rounded-[4px] border',
+              'min-w-11 rounded-[4px] border sm:min-w-0',
               size === 'sm' ? 'h-11 px-3 text-sm sm:h-7 sm:px-2.5 sm:text-xs' : 'h-11 px-3.5 text-sm sm:h-8 sm:px-3',
               toggle
                 ? active

@@ -90,7 +90,7 @@ export function StorefrontSettingsForm({ initialSettings }: { initialSettings: S
   const failed = message.includes('could not')
 
   return <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-    <form onSubmit={event => { event.preventDefault(); save() }} className="min-w-0 space-y-6">
+    <form onSubmit={event => { event.preventDefault(); save() }} className="min-w-0 space-y-6 pb-20 md:pb-0">
       <DeskSection title="Carrier identity">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Carrier name"><input id="storefront-name" className={deskInput} maxLength={120} required value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} /></Field>

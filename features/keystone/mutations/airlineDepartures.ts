@@ -79,7 +79,7 @@ export async function departureManifest(
       carrierId: actor.carrierId,
       serviceDate: { gte: start, lt: end },
       status: { in: ['scheduled', 'open_for_sale', 'closed_for_sale', 'delayed', 'boarding', 'boarding_closed'] },
-      bookingSegments: { some: { status: { notIn: ['cancelled', 'refunded', 'reaccommodated'] }, booking: { ticketingStatus: 'ticketed', status: { in: ['ticketed', 'in_progress'] } } } },
+      bookingSegments: { some: { status: { notIn: ['cancelled', 'refunded', 'reaccommodated'] }, booking: { hiddenAt: null, ticketingStatus: 'ticketed', status: { in: ['ticketed', 'in_progress'] } } } },
       ...(actor.canManageCarriers
         ? originCode ? { origin: { iataCode: originCode } } : {}
         : { originId: { in: originIds } }),
@@ -91,7 +91,7 @@ export async function departureManifest(
       origin: { select: { id: true, iataCode: true, city: true, countryCode: true } },
       destination: { select: { id: true, iataCode: true, city: true, countryCode: true } },
       bookingSegments: {
-        where: { status: { notIn: ['cancelled', 'refunded', 'reaccommodated'] }, booking: { ticketingStatus: 'ticketed', status: { in: ['ticketed', 'in_progress'] } } },
+        where: { status: { notIn: ['cancelled', 'refunded', 'reaccommodated'] }, booking: { hiddenAt: null, ticketingStatus: 'ticketed', status: { in: ['ticketed', 'in_progress'] } } },
         orderBy: [{ booking: { recordLocator: 'asc' } }, { sequence: 'asc' }],
         include: {
           booking: {

@@ -18,7 +18,7 @@ type DetailDefinition = { title: string; backLabel: string; query: string; actio
 const detail: Record<Desk, DetailDefinition> = {
   schedules: { title: 'Flight', backLabel: 'Schedules & flights', query: `query PlatformScheduleDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city timezone} destination{iataCode city timezone} inventoryBuckets(take:51,orderBy:[{id:asc}]){id bookingClassCode status capacity authorized sold held blocked} inventoryBucketsCount}}` },
   inventory: { title: 'Inventory bucket', backLabel: 'Seat inventory', query: `query PlatformInventoryDetail($id:ID!){inventoryBucket(where:{id:$id}){id bucketKey status bookingClassCode capacity authorized sold held blocked baseAmount taxAmount currencyCode cabin{code name} fareBrand{code name} flightInstance{id flightNumber serviceDate origin{iataCode} destination{iataCode}}}}` },
-  offers: { title: 'Offer', backLabel: 'Offers', query: `query PlatformOfferDetail($id:ID!){offer(where:{id:$id}){id offerNumber status source expiresAt baseAmount taxAmount feeAmount discountAmount totalAmount currencyCode passengersCount itemsCount booking{id recordLocator}}}` },
+  offers: { title: 'Fare', backLabel: 'Sell a flight', query: `query PlatformOfferDetail($id:ID!){offer(where:{id:$id}){id offerNumber status source expiresAt baseAmount taxAmount feeAmount discountAmount totalAmount currencyCode passengersCount itemsCount booking{id recordLocator}}}` },
   bookings: { title: 'Booking', backLabel: 'Bookings', query: `query PlatformBookingDetail($id:ID!){booking(where:{id:$id}){id recordLocator orderNumber status paymentStatus ticketingStatus source totalAmount currencyCode passengersCount segmentsCount ticketsCount refundsCount checkInsCount bagsCount createdAt contactEmail contactPhone metadata passengers(take:9,orderBy:[{id:asc}]){id passengerType isPrimaryContact passenger{id givenName familyName}} segments(take:10,orderBy:[{sequence:asc},{id:asc}]){id sequence status marketingFlightNumber originCode destinationCode scheduledDepartureAt cabinCode fareBrandCode flightInstance{id origin{timezone}}}}}`, actionHref: data => data.recordLocator ? `/dashboard/platform/bookings?locator=${encodeURIComponent(data.recordLocator)}` : null, actionLabel: 'Booking commands' },
   passengers: { title: 'Passenger', backLabel: 'Passengers', query: `query PlatformPassengerDetail($id:ID!){passenger(where:{id:$id}){id passengerKey givenName middleNames familyName status preferredLanguage bookingPassengersCount serviceRequestsCount checkInsCount bagsCount ticketsCount reaccommodationsCount updatedAt bookingPassengers(take:21,orderBy:[{id:asc}]){id booking{id recordLocator segments(take:21,orderBy:[{sequence:asc},{id:asc}]){id originCode destinationCode flightInstance{id serviceDate}}}}}}` },
   departures: { title: 'Departure', backLabel: 'Departures', query: `query PlatformDepartureDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city timezone} destination{iataCode city timezone} checkInsCount}}`, actionHref: data => `/dashboard/platform/departures?date=${encodeURIComponent(data.serviceDate?.slice(0,10) ?? '')}&origin=${encodeURIComponent(data.origin?.iataCode ?? '')}`, actionLabel: 'Station manifest' },
@@ -110,7 +110,7 @@ function recordFacts(desk: Desk, data: RecordData): FactGroup[] {
       ]
     case 'passengers':
       return [
-        { title: 'Passenger', items: [code('Passenger reference', data.passengerKey), text('Language', data.preferredLanguage), at('Updated', data.updatedAt)] },
+        { title: 'Passenger', items: [text('Language', data.preferredLanguage), at('Updated', data.updatedAt)] },
         { title: 'Workload', items: [count('Bookings', data.bookingPassengersCount), count('Service requests', data.serviceRequestsCount), count('Check-ins', data.checkInsCount), count('Bags', data.bagsCount)] },
       ]
     case 'disruptions':
@@ -125,7 +125,7 @@ function recordFacts(desk: Desk, data: RecordData): FactGroup[] {
       ]
     case 'manifests':
       return [
-        { title: 'Event', items: [text('What happened', activityTitle(data.action)), text('Record', data.aggregateType ? statusText(data.aggregateType.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()) : ''), text('By', data.actor?.name || data.approvedAgent?.legalName || 'Automatic'), text('From', data.source ? SOURCE_LABEL[data.source] ?? statusText(data.source) : ''), at('When', data.occurredAt), code('Reference', data.eventKey)] },
+        { title: 'Event', items: [text('What happened', activityTitle(data.action)), text('Record', data.aggregateType ? statusText(data.aggregateType.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()) : ''), text('By', data.actor?.name || data.approvedAgent?.legalName || 'Automatic'), text('From', data.source ? SOURCE_LABEL[data.source] ?? statusText(data.source) : ''), at('When', data.occurredAt)] },
       ]
     case 'settings':
       return [
@@ -183,7 +183,7 @@ export async function PlatformRecordDetail({ desk, id, returnTo }: { desk: Desk;
     {desk === 'bookings' && <div className="grid min-w-0 gap-6 md:grid-cols-2">
       <DeskSection title="Travelers" count={data.passengersCount ?? undefined}>
         {data.passengers?.length ? <Panel className="divide-y overflow-hidden">{data.passengers.map(entry => <div key={entry.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm">
-          {entry.passenger?.id ? <Link href={`/dashboard/platform/passengers/${encodeURIComponent(entry.passenger.id)}`} className="min-w-0 break-words font-medium hover:underline">{entry.passenger.givenName} {entry.passenger.familyName}</Link> : <span className="text-muted-foreground">Traveler restricted</span>}
+          {entry.passenger?.id ? <Link href={`/dashboard/platform/passengers/${encodeURIComponent(entry.passenger.id)}`} className="inline-flex min-h-11 min-w-0 items-center break-words font-medium hover:underline sm:min-h-0">{entry.passenger.givenName} {entry.passenger.familyName}</Link> : <span className="text-muted-foreground">Traveler restricted</span>}
           <span className="tabular-nums text-xs uppercase tracking-wide text-muted-foreground">{readable(entry.passengerType ?? 'adult')}{entry.isPrimaryContact ? ' · lead' : ''}</span>
         </div>)}</Panel> : <Well>Travelers unavailable</Well>}
       </DeskSection>
@@ -226,7 +226,7 @@ export async function PlatformRecordDetail({ desk, id, returnTo }: { desk: Desk;
             ? <RowLink href={bookingHref(link.booking.recordLocator)}><Code className="text-sm font-semibold text-foreground">{link.booking.recordLocator}</Code><span className="tabular-nums text-xs  text-muted-foreground">{plural(link.booking.segments?.length ?? 0, 'segment')}</span></RowLink>
             : <div className="px-4 py-3 text-sm text-muted-foreground">Booking unavailable</div>}
           {link.booking?.segments?.slice(0,20).map(segment => segment.flightInstance?.serviceDate
-            ? <RowLink key={segment.id} className="py-2 pl-8" href={`/dashboard/platform/departures?date=${encodeURIComponent(segment.flightInstance.serviceDate.slice(0,10))}&origin=${encodeURIComponent(segment.originCode)}`}><span className="flex items-center gap-3"><Route from={segment.originCode} to={segment.destinationCode} /><Code>{day(segment.flightInstance.serviceDate)}</Code></span><span className="text-xs font-medium">Station manifest</span></RowLink>
+            ? <RowLink key={segment.id} className="py-3 pl-8 sm:py-2" href={`/dashboard/platform/departures?date=${encodeURIComponent(segment.flightInstance.serviceDate.slice(0,10))}&origin=${encodeURIComponent(segment.originCode)}`}><span className="flex items-center gap-3"><Route from={segment.originCode} to={segment.destinationCode} /><Code>{day(segment.flightInstance.serviceDate)}</Code></span><span className="text-xs font-medium">Station manifest</span></RowLink>
             : <div key={segment.id} className="flex items-center gap-3 px-4 py-2 pl-8"><Route from={segment.originCode} to={segment.destinationCode} /><Code>Date unavailable</Code></div>)}
           {(link.booking?.segments?.length ?? 0) > 20 && <p className="px-4 py-2 pl-8 text-xs text-muted-foreground">More segments in the linked booking</p>}
         </div>)}

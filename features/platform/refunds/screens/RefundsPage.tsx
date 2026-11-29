@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronRight, Search } from 'lucide-react'
 
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
+import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { formatMinorUnits } from '@/features/keystone/lib/money'
 import { Code, DeskHeader, Field, FilterBar, Notice, Panel, Pill, TitleLine, Track, Well, deskInput } from '@/features/platform/components/desk'
@@ -9,7 +10,6 @@ import {
   REFUND_REASON_LABEL,
   REFUND_STATUSES,
   bookingDeskHref,
-  formatInstant,
   refundStatusLabel,
   refundTone,
 } from '@/features/platform/refunds/components/refundFormat'
@@ -153,29 +153,27 @@ export async function RefundsPage({ searchParams }: { searchParams?: SearchParam
           <div className="space-y-3">
             <Panel className="divide-y">
               {rows.map(refund => {
-                const requested = formatInstant(refund.requestedAt)
-                const processed = formatInstant(refund.processedAt)
                 return (
                   <div key={refund.id} className="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4 py-3">
                     <div className="min-w-0 space-y-1">
                       <TitleLine as="h3" tone={refundTone(refund.status)} status={refundStatusLabel(refund.status)} className="text-sm font-medium">
-                        <Link href={`${PATH}/${refund.id}`} className="py-3 sm:py-2 tabular-nums font-semibold tracking-tight text-foreground hover:underline hover:underline-offset-4">{refund.refundKey ?? refund.id}</Link>
+                        <Link href={`${PATH}/${refund.id}`} className="inline-flex min-h-11 min-w-11 items-center sm:min-h-0 sm:min-w-0 tabular-nums font-semibold tracking-tight text-foreground hover:underline hover:underline-offset-4">{refund.refundKey ?? refund.id}</Link>
                         <span className="ml-2 text-xs font-normal text-muted-foreground">{refundStatusLabel(refund.status)}</span>
                       </TitleLine>
                       <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-4 text-xs text-muted-foreground">
                         {refund.booking?.recordLocator ? (
-                          <Link href={bookingDeskHref(refund.booking.recordLocator)} className="py-3 sm:py-2 tabular-nums font-semibold tracking-wider text-foreground underline-offset-4 hover:underline">{refund.booking.recordLocator}</Link>
-                        ) : <span>Booking unavailable</span>}
+                          <Link href={bookingDeskHref(refund.booking.recordLocator)} className="inline-flex min-h-11 min-w-11 items-center sm:min-h-0 sm:min-w-0 tabular-nums font-semibold tracking-wider text-foreground underline-offset-4 hover:underline">{refund.booking.recordLocator}</Link>
+                        ) : null}
                         <span>{REFUND_REASON_LABEL[refund.reason ?? ''] ?? refund.reason ?? 'No reason'}</span>
                       </p>
                       <p className="pl-4 tabular-nums text-[12px]  text-muted-foreground">
-                        <span className="font-sans">Requested</span> {requested ?? '---'}
-                        {processed && <><span className="ml-2 font-sans">Processed</span> {processed}</>}
+                        {refund.requestedAt && <><span className="font-sans">Requested</span> <ViewerTime value={refund.requestedAt} style="datetime" /></>}
+                        {refund.processedAt && <><span className="ml-2 font-sans">Processed</span> <ViewerTime value={refund.processedAt} style="datetime" /></>}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 pl-4 sm:pl-0">
                       <span className="tabular-nums text-sm font-semibold  text-foreground">{formatMinorUnits(refund.amount, refund.currencyCode)}</span>
-                      <Link href={`${PATH}/${refund.id}`} aria-label={`Refund ${refund.refundKey ?? refund.id}`} className="-m-3 p-3 text-muted-foreground hover:text-foreground">
+                      <Link href={`${PATH}/${refund.id}`} aria-label={`Refund ${refund.refundKey ?? refund.id}`} className="-m-3.5 p-3.5 text-muted-foreground hover:text-foreground">
                         <ChevronRight aria-hidden="true" className="size-4" />
                       </Link>
                     </div>

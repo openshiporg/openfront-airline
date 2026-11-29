@@ -42,7 +42,6 @@ function RouteItem({ route, onEdit }: { route: RouteRow; onEdit: () => void }) {
       </TitleLine>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <StatusLabel status={route.status} />
-        <Code>{route.routeKey}</Code>
         {route.distanceKilometers != null && <span className="tabular-nums ">{route.distanceKilometers.toLocaleString('en-US')} km</span>}
         <span>{route.isInternational ? 'International' : 'Domestic'}</span>
         {route.minimumConnectionMinutes != null && <span className="tabular-nums ">MCT {route.minimumConnectionMinutes} min</span>}
@@ -168,9 +167,6 @@ export function RoutesPanel({
             <option value="">Select airport</option>
             {options.map(airport => <option key={airport.id} value={airport.id}>{airportLabel(airport)}</option>)}
           </OptionSelect>
-        </FormField>
-        <FormField label="Route key">
-          <Code className="text-[13px] text-foreground">{carrierCode || '--'}:{origin?.iataCode ?? '---'}:{destination?.iataCode ?? '---'}</Code>
         </FormField>
         {locked && <p className="text-xs text-muted-foreground">Airports locked: schedules use this route.</p>}
         <div className="grid grid-cols-2 gap-3">

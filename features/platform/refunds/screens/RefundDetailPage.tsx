@@ -2,13 +2,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
+import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { formatMinorUnits } from '@/features/keystone/lib/money'
 import { DeskHeader, DeskSection, Facts, Notice, Panel, Pill, StatusLabel, Track } from '@/features/platform/components/desk'
 import {
   REFUND_REASON_LABEL,
   bookingDeskHref,
-  formatInstant,
   refundStatusLabel,
   refundTone,
 } from '@/features/platform/refunds/components/refundFormat'
@@ -107,13 +107,13 @@ export async function RefundDetailPage({ params }: { params: Promise<{ id: strin
                 <Panel className="px-4">
                   <Facts
                     items={[
-                      { label: 'Refund key', value: refund.refundKey ?? '---', mono: true },
+                      { label: 'Refund number', value: refund.refundKey ?? '', mono: true },
                       { label: 'Status', value: <StatusLabel status={refund.status} /> },
                       { label: 'Reason', value: REFUND_REASON_LABEL[refund.reason ?? ''] ?? refund.reason ?? '---' },
                       { label: 'Amount', value: formatMinorUnits(refund.amount, refund.currencyCode), mono: true },
-                      { label: 'Requested', value: formatInstant(refund.requestedAt) ?? '---', mono: true },
-                      refund.approvedAt ? { label: 'Approved', value: formatInstant(refund.approvedAt) ?? '---', mono: true } : null,
-                      { label: 'Processed', value: formatInstant(refund.processedAt) ?? '---', mono: true },
+                      { label: 'Requested', value: refund.requestedAt ? <ViewerTime value={refund.requestedAt} style="datetime" /> : '', mono: true },
+                      refund.approvedAt ? { label: 'Approved', value: <ViewerTime value={refund.approvedAt} style="datetime" />, mono: true } : null,
+                      { label: 'Processed', value: refund.processedAt ? <ViewerTime value={refund.processedAt} style="datetime" /> : '', mono: true },
                       refund.providerRefundId ? { label: 'Provider reference', value: refund.providerRefundId, mono: true } : null,
                       refund.note ? { label: 'Note', value: refund.note } : null,
                     ]}

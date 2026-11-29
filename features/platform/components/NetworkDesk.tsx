@@ -821,8 +821,8 @@ export function NetworkDesk({ schedules, flights, defaultCurrencyCode, defaultTi
           <label className={fieldLabel}>Arrival ({defaultTimezone})<PlatformDateTimeInput value={arrival} required onChange={setArrival} /></label>
           <label className={fieldLabel}>Capacity<input type="number" min={1} max={300} value={capacity} onChange={event => setCapacity(event.target.value)} required className={cn(deskInput, 'tabular-nums ')} /></label>
           <label className={fieldLabel}>Currency<input value={currencyCode} onChange={event => setCurrencyCode(event.target.value.toUpperCase())} maxLength={3} required className={cn(deskInput, 'tabular-nums uppercase ')} /></label>
-          <label className={fieldLabel}>Base (minor units)<input type="number" min={0} value={baseAmount} onChange={event => setBaseAmount(event.target.value)} required className={cn(deskInput, 'tabular-nums ')} /></label>
-          <label className={fieldLabel}>Tax (minor units)<input type="number" min={0} value={taxAmount} onChange={event => setTaxAmount(event.target.value)} required className={cn(deskInput, 'tabular-nums ')} /></label>
+          <label className={fieldLabel}>Base fare, in cents<input type="number" min={0} value={baseAmount} onChange={event => setBaseAmount(event.target.value)} required className={cn(deskInput, 'tabular-nums ')} /></label>
+          <label className={fieldLabel}>Tax, in cents<input type="number" min={0} value={taxAmount} onChange={event => setTaxAmount(event.target.value)} required className={cn(deskInput, 'tabular-nums ')} /></label>
           <div className="flex items-end sm:col-span-2 sm:justify-end xl:col-span-1">
             <Track>
               <Pill type="submit" variant="primary" disabled={working === 'provision' || !scheduleId || scheduleSelectionInvalid || !schedules.length || !fareBrandBinding}>Provision dated flight</Pill>
