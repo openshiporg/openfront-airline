@@ -13,8 +13,9 @@ export const VIEW_ORDER = [
   "password",
   "relationship",
   "select",
+  "virtual",
   "timestamp",
   "checkbox",
-  "json",
-  "integer"
+  "integer",
+  "json"
 ];

@@ -36,6 +36,7 @@ interface User {
   id: string;
   email: string;
   name?: string;
+  role?: { canManageRoles?: boolean | null } | null;
 }
 
 interface UserProfileClientProps {
@@ -84,10 +85,10 @@ export function UserProfileClient({ user }: UserProfileClientProps) {
           >
             <DropdownMenuLabel className="p-0 font-normal">
               <div
-                className="flex items-center gap-2 px-1 py-1.5 text-left text-sm cursor-pointer hover:bg-accent rounded-md"
-                onClick={() =>
-                  (window.location.href = `/dashboard/users/${user.id}`)
-                }
+                className={user.role?.canManageRoles ? "flex items-center gap-2 px-1 py-1.5 text-left text-sm cursor-pointer hover:bg-accent rounded-md" : "flex items-center gap-2 px-1 py-1.5 text-left text-sm"}
+                onClick={() => {
+                  if (user.role?.canManageRoles) window.location.href = `/dashboard/users/${user.id}`
+                }}
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src="" alt={user.name || user.email} />

@@ -6,7 +6,7 @@ import { Shell } from '@/features/platform/screens/Canonical/PlatformDeskPages'
 import { RevokeInvite, StaffInviteForm } from './StaffInviteForm'
 
 type StaffData = {
-  authenticatedItem: { id: string; role: { canManageUsers: boolean | null; canManageCarriers: boolean | null } | null } | null
+  authenticatedItem: { id: string; role: { canManageUsers: boolean | null; canManageCarriers: boolean | null; canManageRoles: boolean | null } | null } | null
   users: Array<{ id: string; name: string; email: string; role: { name: string } | null }> | null
   roles: Array<{ id: string; name: string }> | null
 }
@@ -14,12 +14,13 @@ type StaffData = {
 // Who can sign in to the staff desk, and the invite form. The raw Users table stays under Models for administrators.
 export async function StaffPage() {
   const response = await keystoneClient<StaffData>(`query StaffPage {
-    authenticatedItem { ... on User { id role { canManageUsers canManageCarriers } } }
+    authenticatedItem { ... on User { id role { canManageUsers canManageCarriers canManageRoles } } }
     users(orderBy: [{ name: asc }], take: 200) { id name email role { name } }
     roles(orderBy: [{ name: asc }]) { id name }
   }`, {}, { cache: 'no-store' })
   const me = response.success ? response.data.authenticatedItem : null
   const canInvite = me?.role?.canManageUsers === true || me?.role?.canManageCarriers === true
+  const canOpenRecord = me?.role?.canManageRoles === true
   const invites = canInvite
     ? await keystoneClient<{ pendingStaffInvites: Array<{ id: string; email: string; roleName: string; expiresAt: string }> }>('query { pendingStaffInvites { id email roleName expiresAt } }', {}, { cache: 'no-store' })
     : null
@@ -42,13 +43,13 @@ export async function StaffPage() {
         </div>)}</Panel>
       </DeskSection>}
       <DeskSection title="Team" count={users.length}>
-        <Panel className="divide-y">{users.map(user => <Link key={user.id} href={`/dashboard/users/${user.id}`} className="flex min-w-0 flex-col gap-0.5 px-4 py-3 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between">
+        <Panel className="divide-y">{users.map(user => { const row = <>
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium text-foreground">{user.name || user.email}</span>
             <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
           </span>
           {user.role?.name && <span className="text-xs text-muted-foreground">{user.role.name}</span>}
-        </Link>)}</Panel>
+        </>; const rowClass = 'flex min-w-0 flex-col gap-0.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'; return canOpenRecord ? <Link key={user.id} href={`/dashboard/users/${user.id}`} className={`${rowClass} hover:bg-muted/40`}>{row}</Link> : <div key={user.id} className={rowClass}>{row}</div> })}</Panel>
       </DeskSection>
     </div>}
   </Shell>
