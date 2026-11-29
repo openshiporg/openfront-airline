@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import { isEvidenceOnlyManualProvider } from '@/features/keystone/lib/bounded-payment-policy'
-import { Code, DeskHeader, type DeskTone, Notice, Panel, Pill, TitleLine, Track, Well, statusText } from '@/features/platform/components/desk'
+import { DeskHeader, type DeskTone, Notice, Panel, Pill, TitleLine, Track, Well, statusText } from '@/features/platform/components/desk'
 import { NewManualProvider, NewStripeProvider, PaymentProviderActions } from '@/features/platform/payment-providers/components/PaymentProviderControls'
 import { plural } from '@/features/platform/lib/plural'
 
@@ -115,12 +115,10 @@ export async function PaymentProvidersPage({ searchParams }: { searchParams?: Se
                           <span className="ml-2 text-xs font-normal text-muted-foreground">{statusText(provider.status ?? 'inactive')}</span>
                         </TitleLine>
                         <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-4 text-xs text-muted-foreground">
-                          <Code className="text-foreground">{provider.code}</Code>
                           <span>{adapter}</span>
-                          <span>{evidenceOnly ? 'Evidence only' : provider.adapterType === 'manual' ? 'Configuration not evidence-only' : provider.adapterType === 'stripe' ? 'Card payments online' : 'Not installed'}</span>
+                          <span>{evidenceOnly ? 'Staff record the payment; a second person approves it' : provider.adapterType === 'manual' ? 'Needs setup' : provider.adapterType === 'stripe' ? 'Card payments online' : 'Not installed'}</span>
                           <span className="tabular-nums ">{plural(provider.paymentsCount ?? 0, 'payment')}</span>
                         </p>
-                        <p className="pl-4"><Code className="break-all">{provider.providerKey}</Code></p>
                       </div>
                       <div className="min-w-0 pl-4 md:pl-0">
                         <PaymentProviderActions id={provider.id} status={provider.status} adapterType={provider.adapterType} />

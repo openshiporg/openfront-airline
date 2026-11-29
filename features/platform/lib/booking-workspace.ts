@@ -23,7 +23,9 @@ function sectionDocument(section: Section) {
   return print({ ...document, definitions: [{ ...operation, name: { kind: Kind.NAME, value: `BookingWorkspace_${section}` }, selectionSet, variableDefinitions: operation.variableDefinitions?.filter(variable => used.has(variable.variable.name.value)) }] })
 }
 
-export async function readBookingWorkspace(variables: Record<string,unknown>) {
+export async function readBookingWorkspace(input: Record<string,unknown>) {
+  // A held fare past its expiry can no longer be booked, so the desk stops listing it.
+  const variables = { offerNow: new Date().toISOString(), ...input }
   const entries = await Promise.all((Object.keys(fields) as Section[]).map(async section => {
     try { return { section, result: await keystoneClient<Partial<BookingWorkspaceData>>(sectionDocument(section),variables) } }
     catch { return { section, result: { success: false as const } } }

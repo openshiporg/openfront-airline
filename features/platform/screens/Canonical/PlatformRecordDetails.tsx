@@ -3,11 +3,12 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
-import { Shell } from './PlatformDeskPages'
+import { ViewerTime } from '@/features/dashboard/components/ViewerTime'
+import { Shell, activityTitle } from './PlatformDeskPages'
 import type { BookingReceipt } from '@/features/airline/lib/booking-receipt'
 import { formatMinorUnits } from '@/features/keystone/lib/money'
 import { formatAirportTime } from '@/features/airline/lib/time'
-import { Code, DeskSection, Facts, Notice, Panel, Pill, Route, RowLink, StatusLabel, TitleLine, Track, Well, statusTone } from '@/features/platform/components/desk'
+import { Code, DeskSection, Facts, Notice, Panel, Pill, Route, RowLink, StatusLabel, TitleLine, Track, Well, statusText, statusTone } from '@/features/platform/components/desk'
 import { plural } from '@/features/platform/lib/plural'
 
 type Desk = 'schedules' | 'inventory' | 'offers' | 'bookings' | 'passengers' | 'departures' | 'disruptions' | 'payments' | 'manifests' | 'settings'
@@ -15,19 +16,19 @@ type Desk = 'schedules' | 'inventory' | 'offers' | 'bookings' | 'passengers' | '
 type DetailDefinition = { title: string; backLabel: string; query: string; actionHref?: (data: RecordData) => string | null; actionLabel?: string }
 
 const detail: Record<Desk, DetailDefinition> = {
-  schedules: { title: 'Flight', backLabel: 'Schedules & flights', query: `query PlatformScheduleDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city} destination{iataCode city} inventoryBuckets(take:51,orderBy:[{id:asc}]){id bookingClassCode status capacity authorized sold held blocked} inventoryBucketsCount}}` },
+  schedules: { title: 'Flight', backLabel: 'Schedules & flights', query: `query PlatformScheduleDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city timezone} destination{iataCode city timezone} inventoryBuckets(take:51,orderBy:[{id:asc}]){id bookingClassCode status capacity authorized sold held blocked} inventoryBucketsCount}}` },
   inventory: { title: 'Inventory bucket', backLabel: 'Seat inventory', query: `query PlatformInventoryDetail($id:ID!){inventoryBucket(where:{id:$id}){id bucketKey status bookingClassCode capacity authorized sold held blocked baseAmount taxAmount currencyCode cabin{code name} fareBrand{code name} flightInstance{id flightNumber serviceDate origin{iataCode} destination{iataCode}}}}` },
   offers: { title: 'Offer', backLabel: 'Offers', query: `query PlatformOfferDetail($id:ID!){offer(where:{id:$id}){id offerNumber status source expiresAt baseAmount taxAmount feeAmount discountAmount totalAmount currencyCode passengersCount itemsCount booking{id recordLocator}}}` },
   bookings: { title: 'Booking', backLabel: 'Bookings', query: `query PlatformBookingDetail($id:ID!){booking(where:{id:$id}){id recordLocator orderNumber status paymentStatus ticketingStatus source totalAmount currencyCode passengersCount segmentsCount ticketsCount refundsCount checkInsCount bagsCount createdAt contactEmail contactPhone metadata passengers(take:9,orderBy:[{id:asc}]){id passengerType isPrimaryContact passenger{id givenName familyName}} segments(take:10,orderBy:[{sequence:asc},{id:asc}]){id sequence status marketingFlightNumber originCode destinationCode scheduledDepartureAt cabinCode fareBrandCode flightInstance{id origin{timezone}}}}}`, actionHref: data => data.recordLocator ? `/dashboard/platform/bookings?locator=${encodeURIComponent(data.recordLocator)}` : null, actionLabel: 'Booking commands' },
   passengers: { title: 'Passenger', backLabel: 'Passengers', query: `query PlatformPassengerDetail($id:ID!){passenger(where:{id:$id}){id passengerKey givenName middleNames familyName status preferredLanguage bookingPassengersCount serviceRequestsCount checkInsCount bagsCount ticketsCount reaccommodationsCount updatedAt bookingPassengers(take:21,orderBy:[{id:asc}]){id booking{id recordLocator segments(take:21,orderBy:[{sequence:asc},{id:asc}]){id originCode destinationCode flightInstance{id serviceDate}}}}}}` },
-  departures: { title: 'Departure', backLabel: 'Departures', query: `query PlatformDepartureDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city} destination{iataCode city} checkInsCount}}`, actionHref: data => `/dashboard/platform/departures?date=${encodeURIComponent(data.serviceDate?.slice(0,10) ?? '')}&origin=${encodeURIComponent(data.origin?.iataCode ?? '')}`, actionLabel: 'Station manifest' },
+  departures: { title: 'Departure', backLabel: 'Departures', query: `query PlatformDepartureDetail($id:ID!){flightInstance(where:{id:$id}){id flightNumber serviceDate status scheduledDepartureAt scheduledArrivalAt departureGate departureTerminal origin{iataCode city timezone} destination{iataCode city timezone} checkInsCount}}`, actionHref: data => `/dashboard/platform/departures?date=${encodeURIComponent(data.serviceDate?.slice(0,10) ?? '')}&origin=${encodeURIComponent(data.origin?.iataCode ?? '')}`, actionLabel: 'Station manifest' },
   disruptions: { title: 'Disruption', backLabel: 'Disruptions', query: `query PlatformDisruptionDetail($id:ID!){disruption(where:{id:$id}){id disruptionKey type severity status publicSummary providerReference detectedAt publishedAt resolvedAt affectedSegmentsCount reaccommodationsCount flightInstance{id flightNumber serviceDate origin{iataCode} destination{iataCode}}}}`, actionHref: () => '/dashboard/platform/disruptions', actionLabel: 'Recovery commands' },
   payments: { title: 'Payment', backLabel: 'Payments', query: `query PlatformPaymentDetail($id:ID!){payment(where:{id:$id}){id paymentKey status amount authorizedAmount capturedAmount refundedAmount currencyCode providerPaymentId providerCaptureId instrumentBrand instrumentLast4 failureCode failureMessage createdAt booking{id recordLocator} provider{name adapterType status} refundsCount manualPaymentEvidenceCount}}`, actionHref: data => data.booking?.recordLocator ? `/dashboard/platform/bookings?locator=${encodeURIComponent(data.booking.recordLocator)}` : null, actionLabel: 'Settlement workflow' },
-  manifests: { title: 'Audit event', backLabel: 'Activity log', query: `query PlatformAuditDetail($id:ID!){auditEvent(where:{id:$id}){id eventKey action aggregateType aggregateId source correlationId idempotencyKey occurredAt actor{name} approvedAgent{legalName}}}` },
-  settings: { title: 'Provider connection', backLabel: 'Settings', query: `query PlatformConnectionDetail($id:ID!){providerConnection(where:{id:$id}){id connectionKey name status capabilities externalAccountId lastAttemptedAt lastSucceededAt lastErrorCode lastErrorMessage provider{name code type status} webhookEndpointsCount webhookEventsCount}}` },
+  manifests: { title: 'Activity', backLabel: 'Activity log', query: `query PlatformAuditDetail($id:ID!){auditEvent(where:{id:$id}){id eventKey action aggregateType aggregateId source correlationId idempotencyKey occurredAt actor{name} approvedAgent{legalName}}}` },
+  settings: { title: 'Connection', backLabel: 'Settings', query: `query PlatformConnectionDetail($id:ID!){providerConnection(where:{id:$id}){id connectionKey name status capabilities externalAccountId lastAttemptedAt lastSucceededAt lastErrorCode lastErrorMessage provider{name code type status} webhookEndpointsCount webhookEventsCount}}` },
 }
 
-type Related = { id?: string; recordLocator?: string; code?: string; name?: string; legalName?: string; iataCode?: string; city?: string; flightNumber?: string; serviceDate?: string; adapterType?: string; status?: string; type?: string }
+type Related = { id?: string; recordLocator?: string; code?: string; name?: string; legalName?: string; iataCode?: string; city?: string; timezone?: string; flightNumber?: string; serviceDate?: string; adapterType?: string; status?: string; type?: string }
 type Bucket = { id: string; bookingClassCode?: string; status?: string; capacity?: number; authorized?: number; sold?: number; held?: number; blocked?: number }
 type BookingTravelerRow = { id: string; passengerType?: string; isPrimaryContact?: boolean; passenger?: { id: string; givenName: string; familyName: string } | null }
 type BookingSegmentRow = { id: string; sequence: number; status: string; marketingFlightNumber: string; originCode: string; destinationCode: string; scheduledDepartureAt: string; cabinCode?: string; fareBrandCode?: string; flightInstance?: { id: string; origin?: { timezone?: string } | null } | null }
@@ -55,36 +56,41 @@ type Fact = { label: string; value: React.ReactNode; mono?: boolean }
 type FactGroup = { title: string; items: Fact[] }
 
 function readable(value?: string | number | null) { return value === undefined || value === null || value === '' ? 'Unavailable' : String(value).replaceAll('_', ' ') }
-function date(value?: string) { return value && Number.isFinite(Date.parse(value)) ? `${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))} UTC` : 'Unavailable' }
+/** A fact with nothing recorded is left out of the list rather than shown as a filler word. */
+function shown(value?: string | number | null) { return value === undefined || value === null || value === '' ? '' : String(value).replaceAll('_', ' ') }
+/** "2026-11-29" reads "Nov 29, 2026", as on the lists. */
+function day(value?: string | null) { const iso = value?.slice(0, 10); return iso && Number.isFinite(Date.parse(`${iso}T00:00:00Z`)) ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'medium' }).format(new Date(`${iso}T00:00:00Z`)) : null }
+const SOURCE_LABEL: Record<string, string> = { platform: 'Staff desk', direct: 'Staff desk', call_center: 'Call center', storefront: 'Website', website: 'Website', system: 'Automatic', provider: 'Payment provider', agent: 'Travel agent' }
 function bookingHref(locator: string) { return `/dashboard/platform/bookings?locator=${encodeURIComponent(locator)}` }
 
 function recordIdentity(desk: Desk, record: RecordData) {
   switch (desk) {
     case 'bookings': return record.recordLocator
     case 'offers': return record.offerNumber
-    case 'schedules': case 'departures': return record.flightNumber ? `${record.flightNumber} · ${record.serviceDate?.slice(0,10) ?? 'Date unavailable'}` : undefined
+    case 'schedules': case 'departures': return record.flightNumber ? [record.flightNumber, day(record.serviceDate)].filter(Boolean).join(' · ') : undefined
     case 'inventory': return record.bucketKey
     case 'passengers': return [record.givenName, record.middleNames, record.familyName].filter(Boolean).join(' ') || record.passengerKey
     case 'disruptions': return record.disruptionKey
     case 'payments': return record.providerPaymentId || record.paymentKey
-    case 'manifests': return record.eventKey
+    case 'manifests': return activityTitle(record.action)
     case 'settings': return record.name || record.connectionKey
   }
 }
 
 function recordFacts(desk: Desk, data: RecordData): FactGroup[] {
-  const text = (label: string, value?: string | number | null): Fact => ({ label, value: readable(value) })
-  const code = (label: string, value?: string | number | null): Fact => ({ label, value: readable(value), mono: true })
-  const count = (label: string, value?: number | null): Fact => ({ label, value: readable(value), mono: true })
+  const text = (label: string, value?: string | number | null): Fact => ({ label, value: shown(value) })
+  const code = (label: string, value?: string | number | null): Fact => ({ label, value: shown(value), mono: true })
+  const count = (label: string, value?: number | null): Fact => ({ label, value: shown(value), mono: true })
   const money = (label: string, amount?: number): Fact => ({ label, value: formatMinorUnits(amount, data.currencyCode), mono: true })
-  const at = (label: string, value?: string): Fact => ({ label, value: date(value), mono: true })
-  const state = (label: string, value?: string | null): Fact => ({ label, value: <StatusLabel status={value} /> })
+  const at = (label: string, value?: string): Fact => ({ label, value: value && Number.isFinite(Date.parse(value)) ? <ViewerTime value={value} style="datetime" /> : '', mono: true })
+  const airportAt = (label: string, value?: string, zone?: string | null): Fact => ({ label, value: formatAirportTime(value, zone) ?? '', mono: true })
+  const state = (label: string, value?: string | null): Fact => ({ label, value: value ? <StatusLabel status={value} /> : '' })
   const place = (value?: Related | null) => [value?.iataCode, value?.city].filter(Boolean).join(' · ')
   switch (desk) {
     case 'schedules': case 'departures':
       return [
         { title: 'Route', items: [code('Origin', place(data.origin)), code('Destination', place(data.destination)), code('Terminal', data.departureTerminal), code('Gate', data.departureGate)] },
-        { title: 'Times', items: [at('Scheduled departure', data.scheduledDepartureAt), at('Scheduled arrival', data.scheduledArrivalAt), count('Check-ins', data.checkInsCount)] },
+        { title: 'Times', items: [airportAt('Scheduled departure', data.scheduledDepartureAt, data.origin?.timezone), airportAt('Scheduled arrival', data.scheduledArrivalAt, data.destination?.timezone), count('Check-ins', data.checkInsCount)] },
       ]
     case 'inventory':
       return [
@@ -99,7 +105,7 @@ function recordFacts(desk: Desk, data: RecordData): FactGroup[] {
       ]
     case 'offers':
       return [
-        { title: 'Offer', items: [text('Source', data.source), count('Travelers', data.passengersCount), at('Hold expires', data.expiresAt)] },
+        { title: 'Offer', items: [text('Source', data.source ? SOURCE_LABEL[data.source] ?? statusText(data.source) : ''), count('Travelers', data.passengersCount), at('Hold expires', data.expiresAt)] },
         { title: 'Price', items: [money('Base fare', data.baseAmount), money('Tax', data.taxAmount), money('Fees', data.feeAmount), money('Discount', data.discountAmount), money('Total', data.totalAmount)] },
       ]
     case 'passengers':
@@ -115,15 +121,15 @@ function recordFacts(desk: Desk, data: RecordData): FactGroup[] {
     case 'payments':
       return [
         { title: 'Amounts', items: [money('Amount', data.amount), money('Authorized', data.authorizedAmount), money('Captured', data.capturedAmount), money('Refunded', data.refundedAmount), at('Created', data.createdAt)] },
-        { title: 'Provider', items: [text('Provider', data.provider?.name), text('Provider type', data.provider?.adapterType), code('Payment reference', data.providerPaymentId), code('Capture reference', data.providerCaptureId), code('Instrument', [data.instrumentBrand, data.instrumentLast4].filter(Boolean).join(' · ')), code('Failure code', data.failureCode)] },
+        { title: 'Provider', items: [text('Provider', data.provider?.name), text('Provider type', data.provider?.adapterType ? statusText(data.provider.adapterType) : ''), code('Payment reference', data.providerPaymentId), code('Capture reference', data.providerCaptureId), code('Instrument', [data.instrumentBrand, data.instrumentLast4].filter(Boolean).join(' · ')), code('Failure code', data.failureCode)] },
       ]
     case 'manifests':
       return [
-        { title: 'Event', items: [text('Action', data.action), text('Resource type', data.aggregateType), code('Resource reference', data.aggregateId), text('Actor', data.actor?.name || data.approvedAgent?.legalName), text('Source', data.source), code('Correlation reference', data.correlationId), at('Occurred', data.occurredAt)] },
+        { title: 'Event', items: [text('What happened', activityTitle(data.action)), text('Record', data.aggregateType ? statusText(data.aggregateType.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()) : ''), text('By', data.actor?.name || data.approvedAgent?.legalName || 'Automatic'), text('From', data.source ? SOURCE_LABEL[data.source] ?? statusText(data.source) : ''), at('When', data.occurredAt), code('Reference', data.eventKey)] },
       ]
     case 'settings':
       return [
-        { title: 'Connection', items: [code('Connection reference', data.connectionKey), text('Provider', data.provider?.name), state('Provider status', data.provider?.status), code('External account', data.externalAccountId), text('Capabilities', data.capabilities?.join(', '))] },
+        { title: 'Connection', items: [text('Provider', data.provider?.name), state('Provider status', data.provider?.status), code('External account', data.externalAccountId), text('Capabilities', data.capabilities?.join(', '))] },
         { title: 'Attempts', items: [at('Last attempt', data.lastAttemptedAt), at('Last recorded success', data.lastSucceededAt), code('Last error code', data.lastErrorCode)] },
       ]
   }
@@ -139,7 +145,7 @@ function RelatedLinks({ desk, data }: { desk: Desk; data: RecordData }) {
         ? <RowLink href={bookingHref(booking.recordLocator)}><span className="text-sm font-medium">Booking</span><Code className="text-foreground">{booking.recordLocator}</Code></RowLink>
         : <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm"><span className="font-medium">Booking</span><span className="text-muted-foreground">Unavailable</span></div>)}
       {(desk === 'inventory' || desk === 'disruptions') && (flight?.id
-        ? <RowLink href={`/dashboard/platform/schedules/${encodeURIComponent(flight.id)}`}><span className="flex items-center gap-3 text-sm font-medium">Flight <Code className="text-foreground">{flight.flightNumber ?? 'Unavailable'}</Code></span><span className="flex items-center gap-3"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /><Code>{flight.serviceDate?.slice(0,10) ?? 'Date unavailable'}</Code></span></RowLink>
+        ? <RowLink href={`/dashboard/platform/schedules/${encodeURIComponent(flight.id)}`}><span className="flex items-center gap-3 text-sm font-medium">Flight <Code className="text-foreground">{flight.flightNumber ?? 'Unavailable'}</Code></span><span className="flex items-center gap-3"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /><Code>{day(flight.serviceDate) ?? ''}</Code></span></RowLink>
         : <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm"><span className="font-medium">Flight</span><span className="text-muted-foreground">Unavailable</span></div>)}
     </Panel>
   </DeskSection>
@@ -154,20 +160,20 @@ export async function PlatformRecordDetail({ desk, id, returnTo }: { desk: Desk;
   </Shell>
   const data = Object.values(response.data)[0]
   if (!data) notFound()
-  const identity = recordIdentity(desk, data) || 'Identity unavailable'
+  const identity = recordIdentity(desk, data) || definition.title
   const actionHref = definition.actionHref?.(data)
   // Receipt access is independent of the basic booking record; a denied receipt must not erase a readable booking.
   const receiptResponse = desk === 'bookings' ? await keystoneClient<{ operatorBookingReceipt?: BookingReceipt }>(`query PlatformAcceptedBooking($id:ID!){operatorBookingReceipt(bookingId:$id)}`, { id }) : null
   const receipt = receiptResponse?.success ? receiptResponse.data.operatorBookingReceipt : undefined
-  const named = desk === 'passengers' || desk === 'settings'
+  const named = desk === 'passengers' || desk === 'settings' || desk === 'manifests'
   const groups = recordFacts(desk, data)
   return <Shell
     title={definition.title}
     eyebrow={definition.backLabel}
-    tone={statusTone(data.status)}
-    status={readable(data.status)}
+    tone={data.status ? statusTone(data.status) : undefined}
+    status={data.status ? statusText(data.status) : undefined}
     parent={{ title: definition.backLabel, href: backHref }}
-    meta={<span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">{named ? <span className="font-medium text-foreground">{identity}</span> : <Code className="text-sm text-foreground">{identity}</Code>}<StatusLabel status={data.status} /></span>}
+    meta={<span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">{named ? <span className="font-medium text-foreground">{identity}</span> : <Code className="min-w-0 break-all text-sm text-foreground">{identity}</Code>}{data.status && <StatusLabel status={data.status} />}</span>}
     actions={<Track><Pill asChild><Link href={backHref}>{definition.backLabel}</Link></Pill>{actionHref && <Pill asChild variant="primary"><Link href={actionHref}>{definition.actionLabel}</Link></Pill>}</Track>}
   >
     <div className="grid min-w-0 gap-6 md:grid-cols-2">
@@ -220,7 +226,7 @@ export async function PlatformRecordDetail({ desk, id, returnTo }: { desk: Desk;
             ? <RowLink href={bookingHref(link.booking.recordLocator)}><Code className="text-sm font-semibold text-foreground">{link.booking.recordLocator}</Code><span className="tabular-nums text-xs  text-muted-foreground">{plural(link.booking.segments?.length ?? 0, 'segment')}</span></RowLink>
             : <div className="px-4 py-3 text-sm text-muted-foreground">Booking unavailable</div>}
           {link.booking?.segments?.slice(0,20).map(segment => segment.flightInstance?.serviceDate
-            ? <RowLink key={segment.id} className="py-2 pl-8" href={`/dashboard/platform/departures?date=${encodeURIComponent(segment.flightInstance.serviceDate.slice(0,10))}&origin=${encodeURIComponent(segment.originCode)}`}><span className="flex items-center gap-3"><Route from={segment.originCode} to={segment.destinationCode} /><Code>{segment.flightInstance.serviceDate.slice(0,10)}</Code></span><span className="text-xs font-medium">Station manifest</span></RowLink>
+            ? <RowLink key={segment.id} className="py-2 pl-8" href={`/dashboard/platform/departures?date=${encodeURIComponent(segment.flightInstance.serviceDate.slice(0,10))}&origin=${encodeURIComponent(segment.originCode)}`}><span className="flex items-center gap-3"><Route from={segment.originCode} to={segment.destinationCode} /><Code>{day(segment.flightInstance.serviceDate)}</Code></span><span className="text-xs font-medium">Station manifest</span></RowLink>
             : <div key={segment.id} className="flex items-center gap-3 px-4 py-2 pl-8"><Route from={segment.originCode} to={segment.destinationCode} /><Code>Date unavailable</Code></div>)}
           {(link.booking?.segments?.length ?? 0) > 20 && <p className="px-4 py-2 pl-8 text-xs text-muted-foreground">More segments in the linked booking</p>}
         </div>)}

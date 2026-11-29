@@ -5,9 +5,10 @@ export const BOOKING_WORKLIST_QUERY = `query CarrierBookingWorklist(
   $cleanupWhere: BookingWhereInput!,
   $bookingCursor: BookingWhereUniqueInput,
   $bookingSkip: Int!,
-  $evidenceWhere: ManualPaymentEvidenceWhereInput
+  $evidenceWhere: ManualPaymentEvidenceWhereInput,
+  $offerNow: DateTime!
 ) {
-  offers(where: { status: { in: [held, available] } }, take: 50, orderBy: [{ createdAt: desc }, { id: asc }]) {
+  offers(where: { status: { in: [held, available] }, expiresAt: { gt: $offerNow } }, take: 50, orderBy: [{ createdAt: desc }, { id: asc }]) {
     id offerNumber status totalAmount currencyCode passengers { id givenName familyName }
   }
   bookings(

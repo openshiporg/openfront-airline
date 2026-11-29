@@ -168,11 +168,11 @@ async function main() {
   })
   const settlementProvider = await prisma.integrationProvider.upsert({
     where: { providerKey: `${CARRIER_CODE}:local-settlement-ledger-provider` }, update: {},
-    create: { carrierId: carrier.id, providerKey: `${CARRIER_CODE}:local-settlement-ledger-provider`, name: 'Local settlement evidence import', code: 'LOCAL_SETTLEMENT_EVIDENCE', type: 'other', status: 'active', adapterModule: 'settlement-ledger-import', capabilities: ['settlement_import'] },
+    create: { carrierId: carrier.id, providerKey: `${CARRIER_CODE}:local-settlement-ledger-provider`, name: 'Bank transfer records', code: 'LOCAL_SETTLEMENT_EVIDENCE', type: 'other', status: 'active', adapterModule: 'settlement-ledger-import', capabilities: ['settlement_import'] },
   })
   await prisma.providerConnection.upsert({
     where: { connectionKey: `${CARRIER_CODE}:local-settlement-ledger` }, update: {},
-    create: { carrierId: carrier.id, connectionKey: `${CARRIER_CODE}:local-settlement-ledger`, providerId: settlementProvider.id, name: 'Local settlement evidence connection', status: 'active', capabilities: ['settlement_import'], configuration: { localOnly: true, providerExecution: false } },
+    create: { carrierId: carrier.id, connectionKey: `${CARRIER_CODE}:local-settlement-ledger`, providerId: settlementProvider.id, name: 'Bank transfers', status: 'active', capabilities: ['settlement_import'], configuration: { localOnly: true, providerExecution: false } },
   })
   const passenger = await prisma.passenger.upsert({
     where: { passengerKey: `${CARRIER_CODE}:sample-passenger-001` }, update: {},

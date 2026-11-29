@@ -239,12 +239,12 @@ export async function completeCarrierOnboarding(
     const settlementProvider = await tx.integrationProvider.upsert({
       where: { providerKey: `${data.code}:local-settlement-ledger-provider` },
       update: {},
-      create: { carrierId: actor.carrierId, providerKey: `${data.code}:local-settlement-ledger-provider`, name: 'Local settlement evidence import', code: 'LOCAL_SETTLEMENT_EVIDENCE', type: 'other', status: 'active', adapterModule: 'settlement-ledger-import', capabilities: ['settlement_import'] },
+      create: { carrierId: actor.carrierId, providerKey: `${data.code}:local-settlement-ledger-provider`, name: 'Bank transfer records', code: 'LOCAL_SETTLEMENT_EVIDENCE', type: 'other', status: 'active', adapterModule: 'settlement-ledger-import', capabilities: ['settlement_import'] },
     })
     const settlementConnection = await tx.providerConnection.upsert({
       where: { connectionKey: `${data.code}:local-settlement-ledger` },
       update: {},
-      create: { carrierId: actor.carrierId, connectionKey: `${data.code}:local-settlement-ledger`, providerId: settlementProvider.id, name: 'Local settlement evidence connection', status: 'active', capabilities: ['settlement_import'], configuration: { localOnly: true, providerExecution: false } },
+      create: { carrierId: actor.carrierId, connectionKey: `${data.code}:local-settlement-ledger`, providerId: settlementProvider.id, name: 'Bank transfers', status: 'active', capabilities: ['settlement_import'], configuration: { localOnly: true, providerExecution: false } },
     })
     // Provider keys derive from the carrier code; never adopt rows another carrier already owns under that key.
     if ([paymentProvider, settlementProvider, settlementConnection].some((row: any) => row.carrierId !== actor.carrierId) || settlementConnection.providerId !== settlementProvider.id) {

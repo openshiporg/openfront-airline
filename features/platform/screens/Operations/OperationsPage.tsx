@@ -115,7 +115,7 @@ export default async function OperationsPage() {
       {carrier && launchStatus !== 'completed' && operator?.role?.canManageOnboarding && <OnboardingLaunchCard initialCarrier={carrier} initialServiceDate={new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)} />}
 
       <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <DeskSection title="Next departures" count={flights?.length} actions={canOpenFlightOps ? <Link href="/dashboard/platform/flight-ops" className="py-2 text-sm font-medium underline-offset-4 hover:underline">Flight operations</Link> : undefined}>
+        <DeskSection title="Next departures" count={flights?.length} actions={canOpenFlightOps ? <Link href="/dashboard/platform/flight-ops" className="py-3 sm:py-2 text-sm font-medium underline-offset-4 hover:underline">Flight operations</Link> : undefined}>
           {flights === null ? <Notice tone="warn">Flights could not be loaded. Check your network access.</Notice>
             : flights.length === 0 ? <Well>No upcoming departures. Publish a schedule to generate dated flights.</Well>
             : <div className="overflow-x-auto rounded-[4px] border">
@@ -131,7 +131,7 @@ export default async function OperationsPage() {
                     const date = flight.serviceDate?.slice(0, 10)
                     return <tr key={flight.id} className="tabular-nums [&>td]:px-2 [&>td]:py-2 sm:[&>td]:px-3">
                       <td className="whitespace-nowrap font-semibold">{formatAirportClock(flight.estimatedDepartureAt ?? flight.scheduledDepartureAt, flight.origin?.timezone) ?? '—'}<span className="ml-2 hidden text-xs font-normal text-muted-foreground sm:inline">{date}</span></td>
-                      <td>{canOpenDepartures ? <Link href={`/dashboard/platform/departures?date=${encodeURIComponent(date ?? '')}&origin=${encodeURIComponent(flight.origin?.iataCode ?? '')}`} className="py-2 font-semibold underline-offset-4 hover:underline">{flight.flightNumber || '—'}</Link> : <span className="font-semibold">{flight.flightNumber || '—'}</span>}<div className="sm:hidden"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></div></td>
+                      <td>{canOpenDepartures ? <Link href={`/dashboard/platform/departures?date=${encodeURIComponent(date ?? '')}&origin=${encodeURIComponent(flight.origin?.iataCode ?? '')}`} className="py-3 sm:py-2 font-semibold underline-offset-4 hover:underline">{flight.flightNumber || '—'}</Link> : <span className="font-semibold">{flight.flightNumber || '—'}</span>}<div className="sm:hidden"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></div></td>
                       <td className="hidden sm:table-cell"><Route from={flight.origin?.iataCode} to={flight.destination?.iataCode} /></td>
                       <td className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{formatAirportClock(flight.scheduledArrivalAt, flight.destination?.timezone) ?? '—'}</td>
                       <td className="hidden md:table-cell">{flight.departureGate || <span className="text-muted-foreground">—</span>}</td>
@@ -148,7 +148,7 @@ export default async function OperationsPage() {
           {queues.length === 0 ? <Well>No work queues are available to this operator.</Well>
             : <ul className="divide-y rounded-[4px] border">
               {queues.map(queue => <li key={queue.key}>
-                <Link href={queue.href} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm hover:bg-muted/50">
+                <Link href={queue.href} className="flex items-center justify-between gap-3 px-3 py-3 text-sm sm:py-2.5 hover:bg-muted/50">
                   <span className="flex items-center gap-2">{queue.count! > 0 ? <Plate tone="attention" className="min-w-8">{queue.count}</Plate> : <span className="inline-flex min-w-8 justify-center tabular-nums text-muted-foreground">0</span>}<span className={queue.count! > 0 ? 'font-medium text-foreground' : 'text-muted-foreground'}>{queue.label}</span></span>
                   <span aria-hidden="true" className="text-muted-foreground">›</span>
                 </Link>
@@ -162,7 +162,7 @@ export default async function OperationsPage() {
           {visibleGroups.map(group => <div key={group.title} className="min-w-0">
             <h3 className="border-b pb-1.5 text-xs font-semibold text-muted-foreground">{group.title}</h3>
             <ul className="mt-1">
-              {group.items.map(item => <li key={item.href}><Link href={item.href} className="block rounded-[3px] px-1 py-2.5 text-sm font-medium sm:py-1.5 text-foreground hover:bg-muted/60">{item.title}</Link></li>)}
+              {group.items.map(item => <li key={item.href}><Link href={item.href} className="block rounded-[3px] px-1 py-3 text-sm font-medium sm:py-1.5 text-foreground hover:bg-muted/60">{item.title}</Link></li>)}
             </ul>
           </div>)}
         </nav>

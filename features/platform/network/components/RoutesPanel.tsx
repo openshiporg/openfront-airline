@@ -43,7 +43,7 @@ function RouteItem({ route, onEdit }: { route: RouteRow; onEdit: () => void }) {
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <StatusLabel status={route.status} />
         <Code>{route.routeKey}</Code>
-        <span className="tabular-nums ">{route.distanceKilometers != null ? `${route.distanceKilometers.toLocaleString('en-US')} km` : 'No distance'}</span>
+        {route.distanceKilometers != null && <span className="tabular-nums ">{route.distanceKilometers.toLocaleString('en-US')} km</span>}
         <span>{route.isInternational ? 'International' : 'Domestic'}</span>
         {route.minimumConnectionMinutes != null && <span className="tabular-nums ">MCT {route.minimumConnectionMinutes} min</span>}
         <span className="tabular-nums ">{plural(route.schedulesCount ?? 0, 'schedule')}</span>

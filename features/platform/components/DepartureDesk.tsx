@@ -125,7 +125,7 @@ export function DepartureDesk({ manifest, detailBase = '/dashboard/departures', 
       <header className="flex min-w-0 flex-col gap-3 border-b pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
           <TitleLine as="h2" tone={statusTone(flight.status)} status={flight.status} className="text-foreground">
-            <Link id={`flight-${flight.id}`} href={`${detailBase}/${flight.id}`} className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="tabular-nums text-xl font-semibold  tracking-tight">{flight.flightNumber}</span><Route from={flight.origin.iataCode} to={flight.destination.iataCode} className="text-base" /></Link>
+            <Link id={`flight-${flight.id}`} href={`${detailBase}/${flight.id}`} className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-sm py-2 sm:py-0 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="tabular-nums text-xl font-semibold  tracking-tight">{flight.flightNumber}</span><Route from={flight.origin.iataCode} to={flight.destination.iataCode} className="text-base" /></Link>
           </TitleLine>
           <p className="text-sm text-muted-foreground">{flight.origin.city} – {flight.destination.city} · {statusText(flight.status)} · <span className="tabular-nums ">{flight.travelers.length}</span> pax</p>
         </div>

@@ -2,7 +2,8 @@ import { PAYMENT_RECORD_WORKLIST_QUERY_FIELDS } from './payment-record-worklist'
 
 export const PAYMENT_EVIDENCE_WORKLIST_PAGE_SIZE = 100
 
-export const PAYMENT_EVIDENCE_WORKLIST_WHERE = { status: { equals: 'submitted' } } as const
+// Awaiting approval, and not on a booking hidden from the desks.
+export const PAYMENT_EVIDENCE_WORKLIST_WHERE = { status: { equals: 'submitted' }, OR: [{ booking: null }, { booking: { hiddenAt: { equals: null } } }] } as const
 
 export const PLATFORM_PAYMENTS_DESK_QUERY = `query PlatformPaymentsDesk(
   $paymentWhere: PaymentWhereInput!,

@@ -139,12 +139,12 @@ export const Pill = React.forwardRef<HTMLButtonElement, PillProps>(function Pill
         tab
           ? cn(
               '-mb-px border-b-2 px-3 text-sm',
-              size === 'sm' ? 'h-10 sm:h-8' : 'h-11 sm:h-9',
+              size === 'sm' ? 'h-11 sm:h-8' : 'h-11 sm:h-9',
               active ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )
           : cn(
               'rounded-[4px] border',
-              size === 'sm' ? 'h-10 px-3 text-sm sm:h-7 sm:px-2.5 sm:text-xs' : 'h-11 px-3.5 text-sm sm:h-8 sm:px-3',
+              size === 'sm' ? 'h-11 px-3 text-sm sm:h-7 sm:px-2.5 sm:text-xs' : 'h-11 px-3.5 text-sm sm:h-8 sm:px-3',
               toggle
                 ? active
                   ? 'border-foreground bg-foreground text-background'
@@ -189,7 +189,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             className={cn(
               '-mb-px inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
-              size === 'sm' ? 'h-10 text-sm sm:h-8 sm:text-xs' : 'h-11 text-sm sm:h-9',
+              size === 'sm' ? 'h-11 text-sm sm:h-8 sm:text-xs' : 'h-11 text-sm sm:h-9',
               selected ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >

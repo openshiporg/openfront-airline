@@ -25,6 +25,7 @@ export default async function BookingsPage({ searchParams }: { searchParams?: Pr
     cleanupWhere,
     bookingCursor: bookingCursor ? { id: bookingCursor } : null,
     bookingSkip: bookingCursor ? 1 : 0,
+    evidenceWhere: { status: { equals: 'submitted' }, booking: { hiddenAt: { equals: null } } },
   })
   const bookingPage = response.success ? bookingWorklistPage(response.data.bookings, response.data.bookingsCount) : null
   const bookingNextHref = bookingPage?.nextCursor

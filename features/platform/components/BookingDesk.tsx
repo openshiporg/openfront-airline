@@ -269,7 +269,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
         <div className="min-w-0 space-y-1">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
             <TitleLine as="h3" tone={statusTone(evidence.status)} status={evidence.status}>{evidence.booking?.recordLocator ? <Code className="text-lg font-semibold tracking-wide text-foreground">{evidence.booking.recordLocator}</Code> : <span className="text-sm font-medium text-muted-foreground">Booking restricted</span>}</TitleLine>
-            <span className="text-xs font-medium text-muted-foreground">{statusText(evidence.purpose)}</span>
+            <span className="text-xs font-medium text-muted-foreground">{evidence.purpose === 'capture' ? 'Payment received' : evidence.purpose === 'refund' ? 'Refund paid' : statusText(evidence.purpose)}</span>
             <Code>{evidence.externalReference}</Code>
           </div>
           <p className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground"><span className="tabular-nums text-sm font-medium  text-foreground">{formatMinorUnits(evidence.amount, evidence.currencyCode)}</span><span>{evidence.ledgerSource.replace(/^operator:/, '').replaceAll('_', ' ')}</span><span>Recorded by {evidence.submittedBy?.name ?? 'another agent'}</span></p>
@@ -294,7 +294,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
           const nextAction = booking.status === 'confirmed' && booking.paymentStatus === 'paid' && booking.ticketingStatus === 'not_ticketed' ? 'ticket' : ['unpaid', 'failed'].includes(booking.paymentStatus) && !['cancelled', 'completed'].includes(booking.status) ? 'payment' : null
           return <li key={booking.id} className={cn('min-w-0', open && 'bg-muted/20')}>
           <div className="grid min-w-0 gap-x-3 gap-y-1.5 px-3 py-2.5 text-sm lg:grid-cols-[6.5rem_minmax(9rem,1fr)_minmax(13rem,1.4fr)_9rem_6.5rem_7.5rem] lg:items-start">
-            <TitleLine as="h3" tone={statusTone(booking.status)} status={booking.status}><Link href={`${detailBase}/${booking.id}`} className="rounded-sm py-2 text-base font-semibold uppercase tabular-nums tracking-[0.06em] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{booking.recordLocator}</Link></TitleLine>
+            <TitleLine as="h3" tone={statusTone(booking.status)} status={booking.status}><Link href={`${detailBase}/${booking.id}`} className="rounded-sm py-3 sm:py-2 text-base font-semibold uppercase tabular-nums tracking-[0.06em] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{booking.recordLocator}</Link></TitleLine>
             <div className="min-w-0">
               <p className="break-words font-medium text-foreground">{booking.passengers?.length ? booking.passengers.map(entry => `${entry.passenger?.givenName ?? ''} ${entry.passenger?.familyName ?? ''}`.trim() + (entry.passengerType && entry.passengerType !== 'adult' ? ` (${entry.passengerType === 'child' ? 'child' : 'infant'})` : '')).join(', ') : <span className="text-muted-foreground">Travelers restricted</span>}{(booking.passengersCount ?? 0) > (booking.passengers?.length ?? 0) ? ` +${(booking.passengersCount ?? 0) - (booking.passengers?.length ?? 0)}` : ''}</p>
               <p className="break-words text-xs text-muted-foreground">{[booking.contactEmail, booking.contactPhone].filter(Boolean).join(' · ') || 'No contact'}</p>
