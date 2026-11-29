@@ -2,6 +2,9 @@ import type { MetadataRoute } from 'next'
 
 import { getStorefrontCarrierIdentity } from '@/features/storefront/lib/carrier'
 
+// Read per request: the carrier's name lives in the database, which the build cannot reach.
+export const dynamic = 'force-dynamic'
+
 // Home-screen name and icon for the storefront, named after the carrier on this deployment.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const carrier = await getStorefrontCarrierIdentity().catch(() => null)
