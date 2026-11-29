@@ -214,7 +214,7 @@ export async function PlatformRecordDetail({ desk, id, returnTo }: { desk: Desk;
       {data.inventoryBuckets?.length ? <Panel className="divide-y overflow-hidden">
         {data.inventoryBuckets.slice(0,50).map(bucket => <RowLink key={bucket.id} href={`/dashboard/platform/inventory/${encodeURIComponent(bucket.id)}`}>
           <TitleLine as="span" tone={statusTone(bucket.status)} status={readable(bucket.status)} className="tabular-nums text-sm font-semibold">{bucket.bookingClassCode ?? 'Class unavailable'}</TitleLine>
-          <span className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums text-xs  text-muted-foreground"><span>auth {readable(bucket.authorized)}</span><span>sold {readable(bucket.sold)}</span><span>held {readable(bucket.held)}</span><span>blocked {readable(bucket.blocked)}</span></span>
+          <span className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums text-xs  text-muted-foreground"><span>{readable(bucket.authorized)} seats</span><span>sold {readable(bucket.sold)}</span><span>held {readable(bucket.held)}</span><span>blocked {readable(bucket.blocked)}</span></span>
         </RowLink>)}
         {data.inventoryBuckets.length > 50 && <RowLink href="/dashboard/platform/inventory"><span className="text-sm text-muted-foreground">Showing the first 50 buckets</span><span className="text-sm font-medium">Inventory & fares</span></RowLink>}
       </Panel> : <Well>{data.inventoryBucketsCount === undefined || data.inventoryBucketsCount === null ? 'Count unavailable' : 'No inventory buckets'}</Well>}

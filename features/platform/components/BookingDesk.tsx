@@ -252,7 +252,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
       <Track><Pill disabled={Boolean(working)} onClick={() => accept(undefined, true)}>Recover receipt</Pill><Pill variant="primary" disabled={Boolean(working)} onClick={() => accept()}>Retry same command</Pill></Track>
     </section>}
 
-    {!sectionErrors.offers && <DeskSection title="Held offers" count={heldOffers.length} actions={<Pill size="sm" disabled={Boolean(working)} onClick={refreshClocks}>Refresh</Pill>}>
+    {!sectionErrors.offers && <DeskSection title="Fares on hold" count={heldOffers.length} actions={<Pill size="sm" disabled={Boolean(working)} onClick={refreshClocks}>Refresh</Pill>}>
       {heldOffers.length ? <Panel className="divide-y">{heldOffers.map(offer => <article key={offer.id} className="flex min-w-0 flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -281,7 +281,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
             <Pill variant="primary" disabled={pending.includes(evidence.booking?.id ?? evidence.id)} onClick={() => approveEvidence(evidence)}>Approve</Pill>
           </Track>
         </div>
-      </article>)}</Panel> : <Well>No evidence awaiting approval</Well>}
+      </article>)}</Panel> : <Well>No payments waiting for approval</Well>}
     </DeskSection>}
 
     {!sectionErrors.bookings && <DeskSection title="Bookings" count={bookingCount} actions={<div className="flex items-center gap-3"><span className="text-xs tabular-nums text-muted-foreground">{bookings.length} on page</span>{bookingHasNextPage && bookingNextHref && <Pill asChild size="sm"><Link href={bookingNextHref}>Next 50<ChevronRight /></Link></Pill>}</div>}>
@@ -366,7 +366,7 @@ export function BookingDesk({ offers, bookings, bookingCount, bookingHasNextPage
         {booking.segments.length ? <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5">{booking.segments.map(segment => <li key={segment.id} className="inline-flex items-baseline gap-2"><span className="tabular-nums text-xs  text-muted-foreground">{segment.sequence}</span><Route from={segment.originCode} to={segment.destinationCode} /><StatusLabel status={segment.status} /></li>)}</ul> : <p className="text-xs text-muted-foreground">No segments</p>}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <span className="tabular-nums text-xs  text-muted-foreground">{booking.segmentsCount > booking.segments.length ? `${booking.segments.length} of ${plural(booking.segmentsCount, 'segment')}` : `${plural(booking.segmentsCount, 'segment')}`}</span>
-          <Track><Pill asChild size="sm"><Link href={`${detailBase}?locator=${encodeURIComponent(booking.recordLocator)}`}>Open locator<ChevronRight /></Link></Pill></Track>
+          <Track><Pill asChild size="sm"><Link href={`${detailBase}?locator=${encodeURIComponent(booking.recordLocator)}`}>Open booking<ChevronRight /></Link></Pill></Track>
         </div>
       </article>)}</Panel> : <Well>No refunded or voided bookings</Well>}
     </DeskSection>}
