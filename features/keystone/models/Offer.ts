@@ -44,7 +44,7 @@ export const Offer = list({
     carrier: relationship({ ref: 'Carrier' }),
     offerNumber: text({ isIndexed: 'unique', validation: { isRequired: true } }),
     shoppingSessionId: text({ isIndexed: true, access: { read: denyAll, create: denyAll, update: denyAll } }),
-    idempotencyKey: text({ isIndexed: 'unique' }),
+    idempotencyKey: text({ isIndexed: 'unique', ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     status: select({
       type: 'enum',
       defaultValue: 'draft',
@@ -87,7 +87,7 @@ export const Offer = list({
     items: relationship({ ref: 'OfferItem.offer', many: true }),
     inventoryHolds: relationship({ ref: 'InventoryHold.offer', many: true }),
     booking: relationship({ ref: 'Booking.sourceOffer' }),
-    externalReferences: json({ defaultValue: {} }),
+    externalReferences: json({ defaultValue: {}, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     metadata: json({ defaultValue: {} }),
     ...trackingFields,
   },

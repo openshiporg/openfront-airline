@@ -19,7 +19,8 @@ export async function CreatePage({ params }: CreatePageParams) {
 
   const list = await getListByPath(listKey)
 
-  if (!list) {
+  // Lists the app writes only through its own commands (bookings, payments, activity) have no create form.
+  if (!list || list.hideCreate) {
     notFound()
   }
 

@@ -14,7 +14,7 @@ export const Exchange = list({
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     exchangeKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
-    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
+    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     booking: relationship({ ref: 'Booking.exchanges', access: immutableFieldAccess }),
     status: select({ type: 'enum', defaultValue: 'quoted', options: [
       { label: 'Quoted', value: 'quoted' }, { label: 'Accepted', value: 'accepted' },

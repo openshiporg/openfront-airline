@@ -17,7 +17,7 @@ export const AuditEvent = list({
   },
   graphql: commandOnlyGraphql(),
   ui: {
-    labelField: 'eventKey',
+    labelField: 'action',
     listView: { initialColumns: ['action', 'aggregateType', 'aggregateId', 'actor', 'occurredAt'] },
     hideCreate: true,
     hideDelete: true,
@@ -36,7 +36,7 @@ export const AuditEvent = list({
       { label: 'Approved agent', value: 'agent' }, { label: 'Provider', value: 'provider' },
       { label: 'System', value: 'system' },
     ] }),
-    correlationId: text({ isIndexed: true }),
+    correlationId: text({ isIndexed: true, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     idempotencyKey: text({ isIndexed: true }),
     beforeSummary: json({ defaultValue: {} }),
     afterSummary: json({ defaultValue: {} }),

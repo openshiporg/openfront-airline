@@ -20,7 +20,7 @@ export const PaymentSession = list({
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     sessionKey: text({ isIndexed: 'unique', validation: { isRequired: true } }),
-    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true } }),
+    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     booking: relationship({ ref: 'Booking.paymentSessions' }),
     provider: relationship({ ref: 'PaymentProvider.sessions' }),
     payment: relationship({ ref: 'Payment.session' }),

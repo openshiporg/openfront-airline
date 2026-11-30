@@ -14,7 +14,7 @@ export const Reaccommodation = list({
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     reaccommodationKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
-    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
+    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     booking: relationship({ ref: 'Booking.reaccommodations', access: immutableFieldAccess }),
     bookingPassenger: relationship({ ref: 'BookingPassenger.reaccommodations', access: immutableFieldAccess }),
     passenger: relationship({ ref: 'Passenger.reaccommodations', access: immutableFieldAccess }),

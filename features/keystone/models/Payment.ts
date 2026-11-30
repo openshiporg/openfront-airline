@@ -21,7 +21,7 @@ export const Payment = list({
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     paymentKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
-    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
+    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     booking: relationship({ ref: 'Booking.payments', access: immutableFieldAccess }),
     provider: relationship({ ref: 'PaymentProvider.payments', access: immutableFieldAccess }),
     session: relationship({ ref: 'PaymentSession.payment', access: immutableFieldAccess }),

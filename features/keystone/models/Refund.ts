@@ -14,7 +14,7 @@ export const Refund = list({
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     refundKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
-    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),
+    idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     booking: relationship({ ref: 'Booking.refunds', access: immutableFieldAccess }),
     payment: relationship({ ref: 'Payment.refunds', access: immutableFieldAccess }),
     status: select({ type: 'enum', defaultValue: 'requested', options: [
