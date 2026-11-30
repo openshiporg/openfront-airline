@@ -11,6 +11,7 @@ import { buildOrderByClause } from '../../lib/buildOrderByClause'
 import { buildWhereClause } from '../../lib/buildWhereClause'
 import { notFound } from 'next/navigation'
 import { ListPageClient } from './ListPageClient'
+import { hiddenRecordsWhere } from '@/features/dashboard/lib/hiddenRecordsWhere'
 
 interface PageProps {
   params: Promise<{ listKey: string }>;
@@ -58,6 +59,8 @@ export async function ListPage({ params, searchParams }: PageProps) {
   if (Object.keys(filterWhere).length > 0) {
     whereConditions.push(filterWhere)
   }
+  const hiddenWhere = hiddenRecordsWhere(list.key)
+  if (hiddenWhere) whereConditions.push(hiddenWhere)
 
   const where = whereConditions.length > 0 ? { AND: whereConditions } : {}
 
