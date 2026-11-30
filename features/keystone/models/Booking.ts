@@ -29,7 +29,7 @@ export const Booking = list({
   },
   fields: {
     carrier: relationship({ ref: 'Carrier.bookings' }),
-    bookingKey: text({ isIndexed: 'unique', validation: { isRequired: true } }),
+    bookingKey: text({ isIndexed: 'unique', validation: { isRequired: true }, ui: { itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     recordLocator: text({
       isIndexed: true,
       validation: { isRequired: true, match: { regex: /^[A-Z0-9]{5,8}$/, explanation: 'Use a five-to-eight character record locator.' } },
@@ -37,7 +37,7 @@ export const Booking = list({
     orderNumber: text({ isIndexed: 'unique', validation: { isRequired: true } }),
     idempotencyKey: text({ isIndexed: 'unique', validation: { isRequired: true }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     accessTokenHash: text({ isIndexed: true, db: { isNullable: true }, access: { read: denyAll, create: denyAll, update: denyAll }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
-    accessTokenExpiresAt: timestamp(),
+    accessTokenExpiresAt: timestamp({ ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     // Set by an administrator (hideRecords) for leftover QA records: desk lists skip them; nothing is deleted.
     hiddenAt: timestamp({ db: { isNullable: true }, access: { create: () => false, update: () => false }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'read' } } }),
     accessTokenVersion: integer({ defaultValue: 1, validation: { min: 1 }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
@@ -127,7 +127,7 @@ export const Booking = list({
     cancelledAt: timestamp(),
     completedAt: timestamp(),
     externalReferences: json({ defaultValue: {}, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
-    metadata: json({ defaultValue: {} }),
+    metadata: json({ defaultValue: {}, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     ...trackingFields,
   },
   hooks: combineListHooks(
