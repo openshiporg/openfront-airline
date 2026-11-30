@@ -140,7 +140,7 @@ export function ListTable({
     if (!field) return null;
 
     // Handle ID field or first field - always linkable for text/string fields
-    if (fieldKey === 'id' || (isFirstField && (field.viewsIndex === 0 || field.viewsIndex === 1))) {
+    if (fieldKey === 'id' || isFirstField) {
       return (
         <Link 
           href={`${basePath}/${list.path}/${encodeURIComponent(item.id)}`}
@@ -212,7 +212,9 @@ export function ListTable({
   };
 
   // Convert Set to Array for rendering
-  const selectedFieldsArray = Array.from(selectedFields);
+  // The record id is fetched for links but not shown as a column; the first chosen column links to the record.
+  const chosenFields = Array.from(selectedFields);
+  const selectedFieldsArray = chosenFields.filter(fieldKey => fieldKey !== 'id').length > 0 ? chosenFields.filter(fieldKey => fieldKey !== 'id') : chosenFields;
 
   return (
     <div className="relative">

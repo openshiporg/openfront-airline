@@ -42,7 +42,7 @@ export function TitleLine({
   return (
     <Tag className={cn('flex min-w-0 items-baseline gap-2', className)}>
       {tone && <StatusDot tone={tone} className="-translate-y-[0.1em]" />}
-      {status && <span className="sr-only">{status}: </span>}
+      {status && <span className="sr-only">{statusText(status)}: </span>}
       <span className="min-w-0 break-words">{children}</span>
     </Tag>
   )
@@ -442,7 +442,7 @@ export const deskInput = 'h-11 w-full min-w-0 rounded-[4px] border bg-background
 /** Row link inside a Panel: title line on the left, figures on the right. */
 export function RowLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cn('flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-3 transition-colors hover:bg-muted/50 sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', className)}>
+    <Link href={href} className={cn('flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-3 transition-colors sm:min-h-0 hover:bg-muted/50 sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', className)}>
       {children}
     </Link>
   )

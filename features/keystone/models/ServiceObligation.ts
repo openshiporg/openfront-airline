@@ -12,7 +12,7 @@ export const ServiceObligation = list({
   db: { extendPrismaSchema: schema => requirePrismaRelations(schema, ['carrier', 'booking', 'bookingPassenger']) },
   access: commandOnlyCarrierAccess('canReadTicketing', 'canManageTicketing'),
   graphql: commandOnlyGraphql(),
-  ui: {
+  ui: { isHidden: true,
     labelField: 'obligationKey',
     listView: { initialColumns: ['obligationKey', 'bookingPassenger', 'currentVersion', 'status'] },
     hideDelete: true,

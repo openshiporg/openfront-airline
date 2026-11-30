@@ -17,7 +17,7 @@ export const TicketCouponLineage = list({
   },
   access: commandOnlyCarrierAccess('canReadTicketing', 'canManageTicketing'),
   graphql: commandOnlyGraphql(),
-  ui: {
+  ui: { isHidden: true,
     labelField: 'lineageKey',
     listView: { initialColumns: ['lineageKey', 'transformation', 'parentCoupon', 'childCoupon', 'changeSetKey'] },
     hideDelete: true,

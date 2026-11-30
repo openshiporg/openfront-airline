@@ -9,7 +9,7 @@ import { trackingFields } from './trackingFields'
 export const SettlementLedgerEntry = list({
   access: commandOnlyCarrierAccess('canReadPayments', 'canManagePayments'),
   graphql: commandOnlyGraphql(),
-  ui: { labelField: 'externalReference', hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' }, listView: { initialColumns: ['externalReference', 'ledgerSource', 'amount', 'currencyCode', 'occurredAt', 'importedAt'] } },
+  ui: { isHidden: true, labelField: 'externalReference', hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' }, listView: { initialColumns: ['externalReference', 'ledgerSource', 'amount', 'currencyCode', 'occurredAt', 'importedAt'] } },
   fields: {
     carrier: relationship({ ref: 'Carrier.settlementLedgerEntries', access: immutableFieldAccess }),
     connection: relationship({ ref: 'ProviderConnection', access: immutableFieldAccess }),

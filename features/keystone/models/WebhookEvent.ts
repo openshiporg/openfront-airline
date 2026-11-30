@@ -12,7 +12,7 @@ const manageIntegrations = (args: any) => hasFreshPermission(args, 'canManageInt
 export const WebhookEvent = list({
   access: commandOnlyCarrierAccess('canReadIntegrations', 'canManageIntegrations'),
   graphql: commandOnlyGraphql(),
-  ui: { labelField: 'eventKey', listView: { initialColumns: ['eventKey', 'direction', 'eventType', 'status', 'attemptCount', 'occurredAt'] }, hideDelete: true },
+  ui: { isHidden: true, labelField: 'eventKey', listView: { initialColumns: ['eventKey', 'direction', 'eventType', 'status', 'attemptCount', 'occurredAt'] }, hideDelete: true },
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     eventKey: text({ isIndexed: 'unique', validation: { isRequired: true }, access: immutableFieldAccess }),

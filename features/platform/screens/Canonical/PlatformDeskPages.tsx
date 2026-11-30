@@ -107,6 +107,7 @@ import { OptionSelect } from '@/features/platform/components/OptionSelect'
 import { ApprovalLimitForm } from '@/features/platform/components/ApprovalLimitForm'
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
 import { plural } from '@/features/platform/lib/plural'
+import { dayText } from '@/features/platform/lib/day'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -164,7 +165,7 @@ export async function PlatformDeparturesPage({ searchParams }: { searchParams?: 
   const nextCleanupParams = nextCleanupCursor ? new URLSearchParams({ date: serviceDate, cleanupCursor: nextCleanupCursor }) : null
   if (nextCleanupParams && originCode) nextCleanupParams.set('origin', originCode)
   const cleanupNextHref = nextCleanupParams ? `/dashboard/platform/departures?${nextCleanupParams.toString()}` : null
-  return <Shell title="Departures" eyebrow="Station" meta={<span className="tabular-nums">{today && serviceDate !== today ? `Next operating day ${serviceDate} (none today)` : serviceDate}{originCode ? ` · ${originCode}` : ' · All stations'}</span>}>
+  return <Shell title="Departures" eyebrow="Station" meta={<span className="tabular-nums">{today && serviceDate !== today ? `Next operating day ${dayText(serviceDate) ?? serviceDate} (none today)` : dayText(serviceDate) ?? serviceDate}{originCode ? ` · ${originCode}` : ' · All stations'}</span>}>
     <FilterBar><Field label="Service date" className="sm:w-48"><PlatformDateInput name="date" defaultValue={serviceDate} required /></Field><Field label="Station" className="sm:w-32"><input name="origin" defaultValue={originCode ?? ''} maxLength={3} placeholder="JFK" className={`${deskInput} tabular-nums uppercase`} /></Field><Track><Pill type="submit">Load manifest</Pill></Track></FilterBar>
     {response.success ? <DepartureDesk manifest={response.data.departureManifest} detailBase="/dashboard/platform/departures" cleanupNextHref={cleanupNextHref} /> : <Failure error={response.error} />}
   </Shell>

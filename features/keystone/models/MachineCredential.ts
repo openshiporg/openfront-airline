@@ -10,7 +10,7 @@ import { trackingFields } from './trackingFields'
 export const MachineCredential = list({
   access: commandOnlyCarrierAccess('canReadIntegrations', 'canManageIntegrations'),
   graphql: commandOnlyGraphql(),
-  ui: { labelField: 'name', hideCreate: true, hideDelete: true, listView: { initialColumns: ['name', 'keyId', 'audience', 'status', 'expiresAt', 'lastUsedAt'] } },
+  ui: { isHidden: true, labelField: 'name', hideCreate: true, hideDelete: true, listView: { initialColumns: ['name', 'keyId', 'audience', 'status', 'expiresAt', 'lastUsedAt'] } },
   fields: {
     carrier: relationship({ ref: 'Carrier.machineCredentials', access: immutableFieldAccess }),
     name: text({ validation: { isRequired: true } }),

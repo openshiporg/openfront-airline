@@ -15,7 +15,7 @@ export const IdempotencyKey = list({
     filter: { query: freshCarrierFilter },
   },
   graphql: commandOnlyGraphql(),
-  ui: { labelField: 'key', listView: { initialColumns: ['key', 'scope', 'status', 'resourceType', 'resourceId', 'createdAt'] }, hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' } },
+  ui: { isHidden: true, labelField: 'key', listView: { initialColumns: ['key', 'scope', 'status', 'resourceType', 'resourceId', 'createdAt'] }, hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' } },
   fields: {
     carrier: relationship({ ref: 'Carrier' }),
     key: text({ isIndexed: 'unique', validation: { isRequired: true } }),

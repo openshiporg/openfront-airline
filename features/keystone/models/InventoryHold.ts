@@ -22,7 +22,7 @@ const holdExpiryHooks = {
 export const InventoryHold = list({
   access: commandOnlyCarrierAccess('canReadInventory', 'canManageInventory'),
   graphql: commandOnlyGraphql(),
-  ui: {
+  ui: { isHidden: true,
     labelField: 'holdKey',
     listView: { initialColumns: ['holdKey', 'inventoryBucket', 'offer', 'quantity', 'status', 'expiresAt'] },
     hideDelete: true,

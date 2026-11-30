@@ -9,7 +9,7 @@ import { trackingFields } from './trackingFields'
 export const OnboardingStep = list({
   access: commandOnlyCarrierAccess('canManageOnboarding', 'canManageOnboarding'),
   graphql: commandOnlyGraphql(),
-  ui: { labelField: 'step', hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' }, listView: { initialColumns: ['step', 'status', 'attemptCount', 'completedAt'] } },
+  ui: { isHidden: true, labelField: 'step', hideCreate: true, hideDelete: true, itemView: { defaultFieldMode: 'read' }, listView: { initialColumns: ['step', 'status', 'attemptCount', 'completedAt'] } },
   fields: {
     carrier: relationship({ ref: 'Carrier.onboardingSteps', access: immutableFieldAccess }),
     user: relationship({ ref: 'User.onboardingSteps', access: immutableFieldAccess }),

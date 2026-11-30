@@ -7,6 +7,7 @@ import { Code, DeskSection, Field, FilterBar, Notice, Panel, Pill, Readout, Read
 import { FlightOpsControls, type FlightOpsFlight } from '@/features/platform/flight-ops/components/FlightOpsControls'
 import { formatAirportTime, instantToAirportLocal } from '@/features/platform/flight-ops/lib/airport-time'
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
+import { dayText } from '@/features/platform/lib/day'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -162,7 +163,7 @@ export async function FlightOpsPage({ searchParams }: { searchParams?: SearchPar
 
   // Only roles that can open Disruptions get the link.
   const disruptionsLink = actor?.role?.canReadDisruptions || actor?.role?.canManageDisruptions ? <Track><Pill asChild size="sm"><Link href="/dashboard/platform/disruptions">Disruptions</Link></Pill></Track> : undefined
-  const meta = <span className="tabular-nums ">{serviceDate}{station ? ` / ${station}` : ' / All stations'}</span>
+  const meta = <span className="tabular-nums ">{dayText(serviceDate) ?? serviceDate}{station ? ` · ${station}` : ' · All stations'}</span>
   const filters = (
     <FilterBar action={BASE}>
       <Field label="Service date" className="sm:w-48"><PlatformDateInput name="date" defaultValue={serviceDate} required /></Field>
