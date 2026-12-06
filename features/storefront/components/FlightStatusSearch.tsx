@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useRef, useState } from 'react'
 
 import { PlatformDateInput } from '@/features/platform/components/PlatformDateTime'
 
@@ -65,7 +65,17 @@ function airportTime(flight: FlightStatus, leg: 'Departure' | 'Arrival', fallbac
 }
 type MessageTone = 'info' | 'warn' | 'bad'
 
-export function FlightStatusSearch({ carrier, initialDate }: { carrier: PublicCarrierIdentity; initialDate: string }) {
+// `flights` are the carrier's own flight numbers with their routes, so a traveler can tap one instead of typing it.
+export type StatusFlightPick = { flightNumber: string; origin: string; destination: string }
+
+export function FlightStatusSearch({ carrier, initialDate, flights = [] }: { carrier: PublicCarrierIdentity; initialDate: string; flights?: StatusFlightPick[] }) {
+  const form = useRef<HTMLFormElement>(null)
+  const flightInput = useRef<HTMLInputElement>(null)
+  function pick(flightNumber: string) {
+    if (!flightInput.current || !form.current) return
+    flightInput.current.value = flightNumber
+    form.current.requestSubmit()
+  }
   const [results, setResults] = useState<FlightStatus[]>([])
   const [message, setMessageText] = useState('')
   const [messageTone, setMessageTone] = useState<MessageTone>('info')
@@ -89,11 +99,12 @@ export function FlightStatusSearch({ carrier, initialDate }: { carrier: PublicCa
   }
 
   return <div className="space-y-6">
-    <form onSubmit={submit} className="af-card grid gap-4 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
-      <label className="af-field"><span className="af-field-label">{carrier.code} flight number</span><input aria-label="Flight number" name="flightNumber" autoCapitalize="characters" autoComplete="off" inputMode="text" pattern="[A-Za-z0-9]{1,6}" maxLength={6} required placeholder="101" className="af-input af-input-code" /></label>
+    <form ref={form} onSubmit={submit} className="af-card grid gap-4 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
+      <label className="af-field"><span className="af-field-label">{carrier.code} flight number</span><input ref={flightInput} aria-label="Flight number" name="flightNumber" autoCapitalize="characters" autoComplete="off" inputMode="text" pattern="[A-Za-z0-9]{1,6}" maxLength={6} required placeholder="101" className="af-input af-input-code" /></label>
       <div className="af-field relative"><span className="af-field-label">Departure date (local)</span><PlatformDateInput aria-label="Departure date" name="serviceDate" defaultValue={initialDate} required className="af-input af-trigger" /></div>
       <div className="af-track" data-block="true"><button disabled={busy} className="af-pill af-pill-primary">{busy ? 'Checking…' : 'Check status'}</button></div>
     </form>
+    {flights.length > 0 && <div className="af-flightpicks" role="group" aria-label={`${carrier.name} flights`}>{flights.map(flight => <button key={flight.flightNumber} type="button" disabled={busy} onClick={() => pick(flight.flightNumber)} className="af-flightpick"><span className="af-flightpick-number">{carrier.code} {flight.flightNumber}</span><span className="af-flightpick-route">{flight.origin} to {flight.destination}</span></button>)}</div>}
     {message && <p role="status" className="af-notice" data-tone={messageTone}><span className="af-dot" data-tone={messageTone} />{message}</p>}
     {results.map(flight => <article key={flight.id} className="af-board af-board-card">
       <div className="flex flex-wrap items-baseline justify-between gap-3 px-5 pt-5 sm:px-6"><p className="af-board-cell af-signal text-sm font-semibold">{carrier.code} {flight.flightNumber} · {formatServiceDay(flight.serviceDate)}</p><p className="af-title-line text-sm font-semibold"><span className="af-dot" data-tone={statusTone(publicStatus(flight))} />{publicStatus(flight)}</p></div>

@@ -187,6 +187,7 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
     catch (error) { setIntentUnavailable(true); setStatus(error instanceof Error ? error.message : 'Original booking intent is unavailable; do not create a replacement.', 'warn') }
   }, [intentStorageKey])
   const recordLocatorInput = useRef<HTMLInputElement>(null)
+  const [linkedSearch, setLinkedSearch] = useState<SearchInput | null>(null)
   // Destination links (/?from=JFK&to=BOS&date=…) open the search on that route and date.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -195,6 +196,9 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
     const date = params.get('date') ?? ''
     if (/^[A-Z0-9]{3}$/.test(from) && /^[A-Z0-9]{3}$/.test(to) && (!routes.length || routes.some(route => route.origin === from && route.destination === to))) { setOrigin(from); setDestination(to) }
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) setTimeout(() => setDepartDate(date), 0)
+    // A link that names the route and the date is a finished search, so show its flights without another tap.
+    const known = routes.some(route => route.origin === from && route.destination === to)
+    if (shoppingEnabled && known && /^\d{4}-\d{2}-\d{2}$/.test(date) && !params.get('ref')) setLinkedSearch({ originCode: from, destinationCode: to, serviceDate: date, passengerCount: 1 })
   // Read once on load; routes come from the server render.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -299,6 +303,28 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
       } else setNextServiceDate(null)
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Search failed.', 'bad') }
     setBusy(false); revealFlow()
+  }
+
+  // Runs one render after the link is read, so an unfinished reservation request found on load still comes first.
+  useEffect(() => {
+    if (!linkedSearch) return
+    setLinkedSearch(null)
+    if (!pendingBooking && !intentUnavailable) void runSearch(linkedSearch)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedSearch])
+
+  // The days around the searched date that have a flight on this route, for one-tap date changes above the results.
+  function nearbyDates(input: SearchInput) {
+    const dates = datesFor(input.originCode, input.destinationCode)
+    const at = dates.findIndex(date => date >= input.serviceDate)
+    if (at < 0) return dates.slice(-7)
+    const start = Math.max(0, Math.min(at - 3, dates.length - 7))
+    return dates.slice(start, start + 7)
+  }
+  async function searchDate(date: string) {
+    if (!lastSearch.current || busy) return
+    setDepartDate(date)
+    await runSearch({ ...lastSearch.current, serviceDate: date })
   }
 
   // Books the return leg of a round trip for the same travelers.
@@ -471,7 +497,7 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
       <div className="af-field af-icon-field af-field-wide"><span className="af-field-label">From</span><MapPin aria-hidden="true" />{routes.length ? <PlatformSelect aria-label="Origin airport" name="originCode" value={origin} onValueChange={next => { setOrigin(next); const reachable = routes.filter(route => route.origin === next).map(route => route.destination); if (!reachable.includes(destination)) setDestination('') }} required className="af-input af-trigger" options={[...new Set(routes.map(route => route.origin))].map(code => ({ value: code, label: airportLabel(code) }))} /> : <input aria-label="Origin airport" name="originCode" value={origin} onChange={event => setOrigin(event.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" inputMode="text" pattern="[A-Za-z0-9]{3}" maxLength={3} required placeholder="JFK" className="af-input af-input-code" />}</div>
       <button type="button" aria-label="Swap origin and destination" disabled={!canSwap} onClick={() => { setOrigin(destination); setDestination(origin) }} className="af-swap"><ArrowLeftRight aria-hidden="true" /></button>
       <div className="af-field af-icon-field af-field-wide"><span className="af-field-label">To</span><MapPin aria-hidden="true" />{routes.length ? <PlatformSelect aria-label="Destination airport" name="destinationCode" value={destination} onValueChange={setDestination} required placeholder="Select a destination" className="af-input af-trigger" options={destinations.map(code => ({ value: code, label: airportLabel(code) }))} /> : <input aria-label="Destination airport" name="destinationCode" value={destination} onChange={event => setDestination(event.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" inputMode="text" pattern="[A-Za-z0-9]{3}" maxLength={3} required placeholder="BOS" className="af-input af-input-code" />}</div>
-      <div className="af-field"><span className="af-field-label">Depart</span><PlatformDateInput aria-label="Departure date" name="serviceDate" value={departDate} onChange={setDepartDate} required placeholder="Select date" className="af-input af-trigger" /></div>
+      <div className="af-field"><span className="af-field-label">Depart</span><PlatformDateInput aria-label="Departure date" name="serviceDate" value={departDate} min={datesFor(origin, destination)[0]} onChange={setDepartDate} required placeholder="Select date" className="af-input af-trigger" /></div>
       {tripType === 'round-trip' && <div className="af-field"><span className="af-field-label">Return</span><PlatformDateInput aria-label="Return date" value={returnDate} min={departDate} onChange={setReturnDate} required placeholder="Select date" className="af-input af-trigger" /></div>}
       <div className="af-field af-icon-field"><span className="af-field-label">Travelers</span><UserRound aria-hidden="true" />
         <input type="hidden" name="passengerCount" value={partySize} />
@@ -549,6 +575,15 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
     </section>}
     {shoppingEnabled && flights.length > 0 && <section aria-label="Available flights" className="af-table space-y-4">
       <div className="af-results-head"><div className="af-meta"><p className="af-meta-row">{returnSearch && <span className="font-semibold">{leg === 'return' ? 'Return' : 'Outbound'}</span>}<span>{airportCity(flights[0].originCode)} {flights[0].originCode} to {airportCity(flights[0].destinationCode)} {flights[0].destinationCode}</span><span>{formatServiceDay(flights[0].serviceDate, false)}</span><span>{flights[0].passengerCount} traveler{flights[0].passengerCount === 1 ? '' : 's'}</span></p></div></div>
+      {(() => {
+        const days = nearbyDates({ originCode: flights[0].originCode, destinationCode: flights[0].destinationCode, serviceDate: flights[0].serviceDate.slice(0, 10), passengerCount: flights[0].passengerCount })
+        if (days.length < 2) return null
+        return <nav aria-label="Other dates on this route" className="af-datestrip">{days.map(date => {
+          const [weekday, monthDay] = formatServiceDay(date, false).split(', ')
+          const current = date === flights[0].serviceDate.slice(0, 10)
+          return <button key={date} type="button" disabled={busy} aria-current={current ? 'date' : undefined} onClick={() => { if (!current) void searchDate(date) }} className="af-datestrip-day"><span className="af-datestrip-weekday">{weekday}</span><span className="af-datestrip-date">{monthDay}</span></button>
+        })}</nav>
+      })()}
       <div className="af-meta text-sm text-[var(--af-ink-3)]"><ul aria-label="Booking terms" className="af-meta-row">{carrier.onlinePaymentEnabled ? <li>Pay by card online</li> : <li>Reserve now, pay the airline directly</li>}<li>Unpaid reservations held up to 24 hours</li><li>One traveler 18 or over per booking</li><li>Infants have their own seat</li></ul></div>
       {flights.map(flight => {
         const duration = flightDuration(flight.scheduledDepartureAt, flight.scheduledArrivalAt)
