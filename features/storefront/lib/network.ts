@@ -65,9 +65,24 @@ export const getStorefrontNetwork = cache(async (carrierId: string): Promise<Sto
         const amount = Number(bucket.baseAmount) + Number(bucket.taxAmount)
         if (Number.isSafeInteger(amount) && amount > 0 && bucket.currencyCode && (!fares[key] || amount < fares[key].amount)) fares[key] = { amount, currencyCode: bucket.currencyCode, checkedBags: checkedBagPieces(bucket.fareBrand?.includedBaggage) }
       }
+    }
+    // Every date on sale per route (up to 400 each), read light so the date strip and the calendar know the whole
+    // selling window, not only the first weeks the fare query above covers.
+    const days = await networkDb().flightInstance.findMany({
+      where: { carrierId, status: { in: ['scheduled', 'open_for_sale', 'delayed'] }, scheduledDepartureAt: { gt: new Date() } },
+      select: { serviceDate: true, origin: { select: { iataCode: true } }, destination: { select: { iataCode: true } } },
+      orderBy: [{ scheduledDepartureAt: 'asc' }],
+      take: 6000,
+    })
+    const seen = new Set<string>()
+    for (const flight of days) {
+      if (!flight.origin?.iataCode || !flight.destination?.iataCode) continue
+      const key = routeDatesKey(flight.origin.iataCode, flight.destination.iataCode)
       const date = flight.serviceDate.toISOString().slice(0, 10)
+      if (seen.has(`${key}:${date}`)) continue
+      seen.add(`${key}:${date}`)
       const dates = serviceDates[key] ?? (serviceDates[key] = [])
-      if (!dates.includes(date) && dates.length < 60) dates.push(date)
+      if (dates.length < 400) dates.push(date)
     }
     return { airports: [...airports.values()].sort((a, b) => (a.city || a.code).localeCompare(b.city || b.code)), routes: pairs, serviceDates, timetable, fares }
   } catch {
