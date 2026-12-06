@@ -188,6 +188,7 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
   }, [intentStorageKey])
   const recordLocatorInput = useRef<HTMLInputElement>(null)
   const [linkedSearch, setLinkedSearch] = useState<SearchInput | null>(null)
+  const [lookupOpen, setLookupOpen] = useState(false)
   // Destination links (/?from=JFK&to=BOS&date=…) open the search on that route and date.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -397,7 +398,7 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
       if (!saved) throw new Error('Enter the last name of a traveler on the booking.')
       const data = await graphql<{ customerBooking: CustomerBooking }>(CUSTOMER_BOOKING_READ, { record: submitted.recordLocator, token: saved })
       if (confirmation && confirmation.recordLocator !== data.customerBooking.recordLocator) setConfirmation(null)
-      setBookingCredentials(submitted.recordLocator, saved); setManagedBooking(data.customerBooking)
+      setBookingCredentials(submitted.recordLocator, saved); setManagedBooking(data.customerBooking); setLookupOpen(false)
       // Coming back from Stripe (or after a lost redirect): record the paid booking and its tickets, then reread.
       if (carrier.onlinePaymentEnabled && ['unpaid', 'failed'].includes(data.customerBooking.paymentStatus)) {
         const checkoutSessionId = new URLSearchParams(window.location.search).get('checkout')
@@ -528,8 +529,12 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
       </form> : <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><p className="text-sm text-[var(--af-ink-2)]">Can’t open your booking?</p><button type="button" onClick={() => setRecovering(true)} className="af-pill af-pill-sm">Email me a link</button></div>}
     </div>
     : <p className="af-rule mt-4 pt-3 text-sm text-[var(--af-ink-2)]">Can’t open your booking? <a href="/contact" className="af-link">Contact the airline</a></p>
+  // With a booking open, the lookup form folds to one button so the booking is the first thing on the page.
+  // The form stays mounted (hidden) because saved trips and emailed links submit it.
+  const lookupFolded = !inWidget && Boolean(managedBooking) && !lookupOpen
   const manageBlock = <>
-    <div className={inWidget ? '' : 'af-card p-4 sm:p-6'}>
+    {lookupFolded && <div className="flex justify-end"><button type="button" onClick={() => setLookupOpen(true)} className="af-pill af-pill-sm">Open another booking</button></div>}
+    <div hidden={lookupFolded} className={inWidget ? '' : 'af-card p-4 sm:p-6'}>
       <form ref={manageForm} onSubmit={manage}>
         <h2 className={inWidget ? 'sr-only' : 'af-card-title'}>{mode === 'check-in' ? `Check in with ${carrier.name}` : `Manage ${carrier.name} booking`}</h2>
         <div className={`grid gap-4 sm:grid-cols-[1fr_1.6fr_auto] sm:items-end ${inWidget ? '' : 'mt-4'}`}>
