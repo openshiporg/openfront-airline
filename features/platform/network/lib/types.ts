@@ -41,6 +41,7 @@ export type ScheduleRow = {
   status: string
   route: RouteOption | null
   instancesCount: number | null
+  lastFlight?: { serviceDate: string }[] | null
 }
 
 export type AirportInput = {

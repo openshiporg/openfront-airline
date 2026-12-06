@@ -12,6 +12,7 @@ import { DeskRow, FormField, FormSheet, TransitionPills, useDeskAction } from '.
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
 import { PlatformDateInput, PlatformTimeInput } from '@/features/platform/components/PlatformDateTime'
 import { plural } from '@/features/platform/lib/plural'
+import { dayText } from '@/features/platform/lib/day'
 
 type Values = {
   routeId: string
@@ -51,9 +52,19 @@ function DayChips({ days }: { days: number[] }) {
   )
 }
 
-function ScheduleItem({ schedule, onEdit }: { schedule: ScheduleRow; onEdit: () => void }) {
+// The last day a published schedule has a flight to sell, and whether that is under two weeks away.
+function onSale(schedule: ScheduleRow, today: string) {
+  const last = schedule.lastFlight?.[0]?.serviceDate?.slice(0, 10)
+  if (schedule.status !== 'published') return null
+  if (!last || last < today) return { text: 'No flights on sale', soon: true }
+  const daysLeft = Math.round((Date.parse(`${last}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
+  return { text: `On sale through ${dayText(last)}`, soon: daysLeft < 14 }
+}
+
+function ScheduleItem({ schedule, today, onEdit }: { schedule: ScheduleRow; today: string; onEdit: () => void }) {
   const action = useDeskAction()
   const offset = schedule.arrivalDayOffset ?? 0
+  const sale = onSale(schedule, today)
   return (
     <DeskRow
       error={action.error}
@@ -64,7 +75,7 @@ function ScheduleItem({ schedule, onEdit }: { schedule: ScheduleRow; onEdit: () 
           onEdit={schedule.status === 'retired' ? undefined : onEdit}
           onTransition={to => action.run(() => setScheduleStatusAction(schedule.id, to))}
         >
-          {schedule.status === 'published' && <Pill size="sm" disabled={action.pending} onClick={() => action.run(() => extendScheduleAction(schedule.id))}>{action.pending ? 'Creating flights' : 'Create next 30 days'}</Pill>}
+          {schedule.status === 'published' && <Pill size="sm" disabled={action.pending} onClick={() => action.run(() => extendScheduleAction(schedule.id))}>{action.pending ? 'Creating flights' : 'Create next 90 days'}</Pill>}
         </TransitionPills>
       }
     >
@@ -80,6 +91,7 @@ function ScheduleItem({ schedule, onEdit }: { schedule: ScheduleRow; onEdit: () 
         <DayChips days={scheduleDays(schedule.daysOfWeek)} />
         <span className="tabular-nums ">{dateInput(schedule.effectiveFrom) || 'Open'} / {dateInput(schedule.effectiveTo) || 'Open'}</span>
         <span className="tabular-nums ">{plural(schedule.instancesCount ?? 0, 'flight')}</span>
+        {sale && <span className={cn('tabular-nums', sale.soon ? 'font-medium text-amber-700 dark:text-amber-400' : '')}>{sale.text}</span>}
       </div>
     </DeskRow>
   )
@@ -106,6 +118,19 @@ export function SchedulesPanel({
   const [values, setValues] = React.useState<Values | null>(null)
   const [errors, setErrors] = React.useState<Errors>({})
   const action = useDeskAction()
+  const extendAll = useDeskAction()
+  const today = new Date().toISOString().slice(0, 10)
+  const published = schedules.filter(schedule => schedule.status === 'published')
+  // One press keeps every published schedule on this page on sale for 90 days; it stops at the first refusal.
+  function createAll() {
+    extendAll.run(async () => {
+      for (const schedule of published) {
+        const result = await extendScheduleAction(schedule.id)
+        if (!result.ok) return { ok: false, error: `${schedule.flightNumber}: ${result.error}` }
+      }
+      return { ok: true }
+    })
+  }
 
   const routeOptions = React.useMemo(() => {
     const list = routes.filter(route => route.status !== 'archived')
@@ -167,6 +192,7 @@ export function SchedulesPanel({
       actions={
         <Track>
           <Pill asChild size="sm"><Link href="/dashboard/platform/schedules">Dated flights</Link></Pill>
+          {published.length > 1 && <Pill size="sm" disabled={extendAll.pending} onClick={createAll}>{extendAll.pending ? 'Creating flights' : 'Create next 90 days for all'}</Pill>}
           <Pill variant="primary" size="sm" onClick={() => open('new')}>New schedule</Pill>
         </Track>
       }
@@ -180,12 +206,13 @@ export function SchedulesPanel({
           </div>
         )}
         {statusTabs}
+        {extendAll.error && <p role="alert" className="text-sm text-destructive">{extendAll.error}</p>}
         {schedules.length === 0 ? (
           <Well>No schedules</Well>
         ) : (
           <Panel>
             <ul className="divide-y">
-              {schedules.map(schedule => <ScheduleItem key={schedule.id} schedule={schedule} onEdit={() => open(schedule)} />)}
+              {schedules.map(schedule => <ScheduleItem key={schedule.id} schedule={schedule} today={today} onEdit={() => open(schedule)} />)}
             </ul>
           </Panel>
         )}

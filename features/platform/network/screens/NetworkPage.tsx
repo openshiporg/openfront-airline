@@ -100,6 +100,7 @@ async function schedulesTab(q: string, status: string, routeId: string, page: nu
       ${CARRIER}
       flightSchedules(where: $where, take: $take, skip: $skip, orderBy: [{ flightNumber: asc }]) {
         id scheduleKey flightNumber departureLocalTime arrivalLocalTime arrivalDayOffset daysOfWeek effectiveFrom effectiveTo status instancesCount
+        lastFlight: instances(orderBy: [{ serviceDate: desc }], take: 1) { serviceDate }
         route { ${ROUTE_OPTION} }
       }
       flightSchedulesCount(where: $where)

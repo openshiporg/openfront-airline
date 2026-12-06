@@ -107,7 +107,7 @@ export async function setScheduleStatusAction(id: string, to: string): Promise<A
   return { ok: true }
 }
 
-const EXTEND_DAYS = 30
+const EXTEND_DAYS = 90
 
 type ScheduleTemplate = {
   id: string
@@ -118,16 +118,18 @@ type ScheduleTemplate = {
   daysOfWeek: unknown
   effectiveFrom: string | null
   effectiveTo: string | null
+  upcoming: { serviceDate: string }[]
   instances: { serviceDate: string; inventoryBuckets: { capacity: number; baseAmount: number; taxAmount: number; currencyCode: string; cabin: { id: string } | null; fareBrand: { id: string } | null }[] }[]
 }
 
-// Creates the missing dated flights for the next 30 days of a published schedule, copying seats and fare from its
+// Creates the missing dated flights for the next 90 days of a published schedule, copying seats and fare from its
 // largest existing dated flight. Runs when staff press the button; each day goes through provisionDatedFlight.
 export async function extendScheduleAction(id: string): Promise<ActionResult> {
   const response = await operatorGraphql<{ flightSchedule: ScheduleTemplate | null }>(
-    `query ScheduleToExtend($id:ID!){ flightSchedule(where:{ id:$id }){ id status departureLocalTime arrivalLocalTime arrivalDayOffset daysOfWeek effectiveFrom effectiveTo
-      instances(orderBy:{ serviceDate:desc }, take:60){ serviceDate inventoryBuckets(take:1, orderBy:{ capacity:desc }){ capacity baseAmount taxAmount currencyCode cabin{ id } fareBrand{ id } } } } }`,
-    { id },
+    `query ScheduleToExtend($id:ID!,$today:DateTime!){ flightSchedule(where:{ id:$id }){ id status departureLocalTime arrivalLocalTime arrivalDayOffset daysOfWeek effectiveFrom effectiveTo
+      upcoming: instances(where:{ serviceDate:{ gte:$today } }, take:400){ serviceDate }
+      instances(orderBy:{ serviceDate:desc }, take:5){ serviceDate inventoryBuckets(take:1, orderBy:{ capacity:desc }){ capacity baseAmount taxAmount currencyCode cabin{ id } fareBrand{ id } } } } }`,
+    { id, today: `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z` },
   )
   if (!response.ok) return response
   const schedule = response.data.flightSchedule
@@ -135,7 +137,7 @@ export async function extendScheduleAction(id: string): Promise<ActionResult> {
   if (schedule.status !== 'published') return { ok: false, error: 'Publish the schedule before creating flights.' }
   const template = schedule.instances.flatMap(instance => instance.inventoryBuckets).sort((a, b) => b.capacity - a.capacity)[0]
   if (!template?.cabin || !template.fareBrand) return { ok: false, error: 'This schedule has no dated flight to copy seats and fare from. Create one flight first.' }
-  const existing = new Set(schedule.instances.map(instance => instance.serviceDate.slice(0, 10)))
+  const existing = new Set(schedule.upcoming.map(instance => instance.serviceDate.slice(0, 10)))
   const days = Array.isArray(schedule.daysOfWeek) ? schedule.daysOfWeek.map(Number) : []
   const from = schedule.effectiveFrom?.slice(0, 10)
   const to = schedule.effectiveTo?.slice(0, 10)
