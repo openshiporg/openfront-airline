@@ -8,6 +8,19 @@ Openfront Airline is a self-hostable airline retailing and passenger-service app
 
 **Documentation:** [docs.openship.org/docs/openfront/airline](https://docs.openship.org/docs/openfront/airline)
 
+## Demo
+
+| | |
+|---|---|
+| **Storefront** | [airline.openship.org](https://airline.openship.org) |
+| **Dashboard** | [airline.openship.org/dashboard](https://airline.openship.org/dashboard) |
+| **User** | `airline@openship.org` |
+| **Password** | `PAAi3pjJKNnIdcRWD8FFB_0v` |
+
+[Learn more →](https://openship.org/products/openfront-airline)
+
+[Documentation →](https://docs.openship.org/docs/openfront/airline/)
+
 ## Setup
 
 1. Set `DATABASE_URL`, `SESSION_SECRET`, `S3_BUCKET_NAME`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (and `S3_ENDPOINT` for non-AWS storage).
