@@ -14,6 +14,8 @@
 
 import { AncillaryProduct } from './AncillaryProduct'
 import { ApprovedAgent } from './ApprovedAgent'
+import { OAuthApp } from './OAuthApp'
+import { OAuthToken } from './OAuthToken'
 import { Airport } from './Airport'
 import { AuditEvent } from './AuditEvent'
 import { Bag } from './Bag'
@@ -133,6 +135,8 @@ const rawModels = {
   CustomerAccount,
   IdempotencyKey,
   AuditEvent,
+  OAuthApp,
+  OAuthToken,
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

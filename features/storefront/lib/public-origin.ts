@@ -1,11 +1,10 @@
 import 'server-only'
 
 import { headers } from 'next/headers'
+import { originFromHeaders } from '@/features/keystone/mcp-oauth/core'
 
 // Absolute origin of the current request, for robots.txt and sitemap.xml links.
+// APP_URL, else the Host header; X-Forwarded-* is never read.
 export async function publicOrigin() {
-  const list = await headers()
-  const host = list.get('x-forwarded-host') || list.get('host') || 'localhost'
-  const protocol = list.get('x-forwarded-proto') || (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
-  return `${protocol.split(',')[0].trim()}://${host.split(',')[0].trim()}`
+  return originFromHeaders(await headers()) || 'http://localhost'
 }

@@ -4,6 +4,7 @@ import { config } from "@keystone-6/core";
 import "dotenv/config";
 import { models } from "./models";
 import { statelessSessions } from "@keystone-6/core/session";
+import { withMcpBearerSessions } from "./mcp-oauth/session";
 import { extendGraphqlSchema } from "./mutations";
 import { sendPasswordResetEmail } from "./lib/mail";
 import { resolveSessionSecret } from "./lib/session";
@@ -88,7 +89,7 @@ export default withAuth(
     ui: {
       isAccessAllowed: context => hasFreshPermission({ session: context.session as any, context }, 'canAccessDashboard'),
     },
-    session: statelessSessions(sessionConfig),
+    session: withMcpBearerSessions(statelessSessions(sessionConfig)),
     graphql: {
       extendGraphqlSchema,
     },

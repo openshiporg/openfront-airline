@@ -9,6 +9,7 @@ import { maskGraphqlError } from '../../features/keystone/lib/graphql-error-mask
 import { graphqlDepthLimitRule } from '../../features/keystone/lib/graphql-security'
 import { durableRequestFingerprint } from '../../features/keystone/lib/request-identity'
 import { consumeDurableRateLimit } from '../../features/keystone/lib/rate-limit'
+import { useMcpScopeGuard } from '../../features/keystone/mcp-oauth/guard'
 import { requestsIntrospection } from '../../features/keystone/lib/anonymous-introspection'
 
 export const config = {
@@ -57,7 +58,8 @@ const yoga = createYoga({
   multipart: false,
   // Yoga 6 logs every request at info level, which floods Railway past its rate limit and drops the lines that matter.
   logging: 'error',
-  plugins: [depthLimitPlugin, anonymousIntrospectionPlugin, authRateLimitPlugin],
+  // MCP OAuth scopes only narrow: read-only tokens can't mutate, no token can manage credentials.
+  plugins: [useMcpScopeGuard(), depthLimitPlugin, anonymousIntrospectionPlugin, authRateLimitPlugin],
 })
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

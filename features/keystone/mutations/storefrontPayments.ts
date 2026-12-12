@@ -1,3 +1,4 @@
+import { originFromHeaders } from '../mcp-oauth/core'
 import type { Context } from '.keystone/types'
 
 import { createStripeCheckoutSession, expireStripeCheckoutSession, refundStripePaymentIntent, retrieveStripeCheckoutSession, stripeSecretKey, type StripeCheckoutSession } from '../../integrations/payment/stripe'
@@ -36,11 +37,10 @@ function storefrontOrigin(context: Context) {
   if (process.env.SMTP_STORE_LINK) return process.env.SMTP_STORE_LINK.replace(/\/+$/, '')
   if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
   const headers = ((context as any).req?.headers ?? {}) as Record<string, string | string[] | undefined>
-  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.split(',')[0]?.trim()
-  const host = first(headers['x-forwarded-host']) || first(headers.host)
-  if (!host || !/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(host)) throw new DomainError('Online payment isn’t available right now.')
-  const protocol = first(headers['x-forwarded-proto']) === 'http' || host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https'
-  return `${protocol}://${host}`
+  // APP_URL, else the Host this request arrived on; X-Forwarded-* is never read (any caller can send it).
+  const origin = originFromHeaders({ get: (name: string) => { const v = headers[name.toLowerCase()]; return (Array.isArray(v) ? v[0] : v) ?? null } })
+  if (!origin) throw new DomainError('Online payment isn’t available right now.')
+  return origin
 }
 
 const BOOKING_SELECT = {
