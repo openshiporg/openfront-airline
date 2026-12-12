@@ -1,3 +1,8 @@
+-- MCP OAuth (card #307): OAuthApp and OAuthToken only. CREATE TABLE / CREATE INDEX / ADD CONSTRAINT.
+-- Prisma also generated drift between earlier migrations and schema.prisma (DROP/ADD FKs, DROP INDEX,
+-- DROP NOT NULL, BoardingPass_checkIn_idx). It is deliberately NOT here; it is tracked separately in
+-- Euler/state/backlog/openfront-airline.md.
+
 -- CreateTable
 CREATE TABLE "OAuthApp" (
     "id" TEXT NOT NULL,
