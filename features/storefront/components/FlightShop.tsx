@@ -293,7 +293,7 @@ export function FlightShop({ initialDate, carrier, mode = 'book', network, hero 
   async function runSearch(input: SearchInput) {
     lastSearch.current = input; setEditingSearch(false)
     if (pendingBooking || intentUnavailable) { setStatus('Check your previous reservation request first. It may have gone through even if the page didn’t confirm it.', 'warn'); return }
-    setBusy(true); setStatus(''); setFlights([]); setSelected(null); setHeldOffer(null); bookingAttempt.current = null
+    setBusy(true); setStatus(''); setNextServiceDate(null); setFlights([]); setSelected(null); setHeldOffer(null); bookingAttempt.current = null
     try {
       const data = await graphql<{ publicAirlineFlightOptions: Flight[] }>(`query($carrier:String!,$origin:String!,$destination:String!,$date:String!,$passengers:Int!){publicAirlineFlightOptions(carrierCode:$carrier,originCode:$origin,destinationCode:$destination,serviceDate:$date,passengerCount:$passengers){id inventoryBucketId flightNumber serviceDate scheduledDepartureAt scheduledArrivalAt originCode destinationCode fareBrand{name description baggagePieces baggageWeightGrams} cabinName totalAmount perTravelerBaseAmount perTravelerTaxAmount perTravelerTotalAmount partyTotalAmount passengerCount currencyCode availability{available}}}`, { carrier: carrier.code, origin: input.originCode, destination: input.destinationCode, date: input.serviceDate, passengers: input.passengerCount })
       setFlights(data.publicAirlineFlightOptions)
